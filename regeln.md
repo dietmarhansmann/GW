@@ -93,6 +93,10 @@ Dieses Dokument fasst alle geschäftlichen Regeln, Spielerpräferenzen, Abwesenh
 
 **Zeitraum:** 05.01.2027 bis 27.04.2027. Die bisherigen dauerhaften Spiel- und Frequenzwünsche gelten weiter. Die folgenden bekannten Abwesenheiten sind bereits eingetragen; weitere Angaben werden ergänzt, sobald sie vorliegen.
 
+**Fester Plan & Neuaufbau:** Der veröffentlichte 2027-Plan liegt in `schedule_2027.json`. `python3 generate_2027.py` rendert `spielplan_2027.html` immer aus dieser Datei, mit dem aktuellen `index.html` als Vorlage. Die Paarungen bleiben dabei unverändert. Nur `python3 generate_2027.py --neu` lost den Plan neu aus und überschreibt die Datei. Einzelne Spieltage lassen sich weiterhin über `manual_matches_2027.json` überschreiben. Die Vorlage wird über strikt geprüfte Anker angepasst. Passt ein Anker nach einer Änderung an `index.html` nicht mehr, bricht der Generator mit einer Fehlermeldung ab, statt still eine veraltete Seite zu erzeugen.
+
+**Zusatzfunktionen der 2027-Seite:** Uhrzeiten-Verteilung je Spieler in der Statistik (inkl. CSV) mit Bewertung „ausgeglichen / leicht ungleich / ungleich“. Bewertet wird die Abweichung von der bestmöglichen Verteilung; Doppel finden immer um 20:30 statt. Weitere Funktionen: Abwesenheiten werden beim Spielerfilter in der Tabelle markiert, es gibt einen Spieler-Überblick (nächstes Spiel, offene Einsätze, Rhythmus, nächste Abwesenheit), Monatstrenner in der Tabelle und einen eigenen Petrol-Akzent mit dem Badge „2. Saisonhälfte“.
+
 ### Beumer
 - **Slot-Präferenz**: 50% Einzel / 50% Doppel (`ratio: 0.5`).
 - **Abwesenheit**: 02.03.2027 (Spieltag 22).

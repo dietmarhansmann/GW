@@ -676,6 +676,362 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
 </script></body></html>'''
 
 
+# ---------------------------------------------------------------------------
+# 2027-spezifische Ergänzungen für die aus index.html abgeleitete Seite.
+# Werden in render_from_2026_template über strikt geprüfte Anker eingesetzt.
+# ---------------------------------------------------------------------------
+SEASON_2027_CSS = """    <style id="season-2027">
+        /* Saison-Akzent 2027: Petrol statt 2026-Grün */
+        .schedule-overview { border-color: rgba(165, 243, 252, .3); background: linear-gradient(115deg, #0b3550 0%, #0f5f73 62%, #12796d 100%); box-shadow: 0 14px 34px rgba(12, 74, 110, .18); }
+        .schedule-overview .overview-copy .text-emerald-800 { color: #cffafe; }
+        .schedule-overview a[href='anleitung.html'] { background: #d5f3f8; color: #0b3550; }
+        .year-switcher [aria-current="page"], .dark .year-switcher [aria-current="page"] { background: #0f5f73; }
+        .season-badge { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 11px; border: 1px solid #a5dfe8; border-radius: 999px; background: #e6f6f9; color: #0b4a5c; font-size: .74rem; font-weight: 750; letter-spacing: .01em; white-space: nowrap; }
+        .dark .season-badge { border-color: #24576a; background: #102a33; color: #a5f3fc; }
+        #schedule-table thead th, .statistics-card thead tr { background: #0f4c5c; }
+        .dark #schedule-table thead th { background: #0d3a46; }
+
+        /* Monatstrenner (Punkt 5) */
+        #schedule-table tbody tr.month-separator td { padding: 7px 14px; background: #eef7f9; color: #0f5f73; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        #schedule-table tbody tr.month-separator td span { position: sticky; left: 12px; }
+        .dark #schedule-table tbody tr.month-separator td { background: #132c34; color: #a5f3fc; }
+
+        /* Abwesenheit des gefilterten Spielers (Punkt 2) */
+        #schedule-table tbody tr.is-absent-row { background: repeating-linear-gradient(135deg, #f8fafc 0 9px, #eef2f6 9px 18px) !important; }
+        .dark #schedule-table tbody tr.is-absent-row { background: repeating-linear-gradient(135deg, #1f2937 0 9px, #18212e 9px 18px) !important; }
+        .absence-pill { display: inline-flex; margin-top: 4px; padding: 1px 7px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #475569; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+        .dark .absence-pill { border-color: #475569; background: #111827; color: #cbd5e1; }
+
+        /* Spieler-Überblick (Punkt 3) */
+        .player-overview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; padding: 9px 12px; border: 1px solid #c7e6ec; border-radius: 12px; background: #f1f9fb; color: #234650; font-size: 12px; }
+        .player-overview b { color: #0b3550; font-weight: 750; }
+        .player-overview-name { font-weight: 800; color: #0b3550; }
+        .player-overview-time { display: inline-flex; align-items: center; gap: 4px; font-weight: 750; white-space: nowrap; }
+        .dark .player-overview { border-color: #24576a; background: #102a33; color: #cfe8ee; }
+        .dark .player-overview b, .dark .player-overview-name { color: #e0f7fb; }
+
+        /* Uhrzeiten-Verteilung (Punkt 1) */
+        .time-dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; }
+        .time-dist { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+        .time-dist-bar { display: flex; height: 8px; overflow: hidden; border-radius: 999px; background: #e5e7eb; }
+        .time-dist-bar span { flex-basis: 0; min-width: 0; }
+        .time-dist-bar span + span { border-left: 1px solid rgba(255, 255, 255, .85); }
+        .time-dist-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .time-dist-nums { display: inline-flex; gap: 7px; color: #374151; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .time-dist-nums > span { display: inline-flex; align-items: center; gap: 3px; }
+        .time-dist-state { padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .time-dist-state.is-ok { background: #dcfce7; color: #166534; }
+        .time-dist-state.is-warn { background: #fef3c7; color: #92400e; }
+        .time-dist-state.is-bad { background: #fee2e2; color: #991b1b; }
+        .time-dist-state.is-rule, .time-dist-state.is-none { background: #e5e7eb; color: #374151; }
+        .time-dist-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -2px 0 8px; color: #6b7280; font-size: 10px; }
+        .time-dist-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+        .dark .time-dist-bar { background: #374151; }
+        .dark .time-dist-bar span + span { border-left-color: rgba(17, 24, 39, .85); }
+        .dark .time-dist-nums { color: #d1d5db; }
+        .dark .time-dist-legend { color: #9ca3af; }
+        @media print { .player-overview, .month-separator { display: none !important; } }
+    </style>
+"""
+
+PLAYER_OVERVIEW_HTML = """                <div v-if="playerOverview" class="player-overview" aria-live="polite">
+                    <span class="player-overview-name">{{ playerOverview.name }}</span>
+                    <span v-if="playerOverview.next"><b>Nächstes Spiel:</b> {{ playerOverview.next.when }} · {{ playerOverview.next.date }} · <span class="player-overview-time"><i class="time-dot" :style="{ background: seasonTimeColors[playerOverview.next.time] }"></i>{{ playerOverview.next.time }} Uhr</span> · {{ playerOverview.next.type }}{{ playerOverview.next.withText ? ' ' + playerOverview.next.withText : '' }}</span>
+                    <span v-else>Keine weiteren Spiele geplant.</span>
+                    <span><b>Einsätze:</b> {{ playerOverview.remaining }} von {{ playerOverview.total }} noch offen</span>
+                    <span v-if="playerOverview.rhythm"><b>Rhythmus:</b> {{ playerOverview.rhythm }}</span>
+                    <span v-if="playerOverview.nextAbsence"><b>Nächste Abwesenheit:</b> {{ playerOverview.nextAbsence }}</span>
+                </div>
+"""
+
+TIME_CELL_HTML = """                            <td class="p-2">
+                                <div class="time-dist" :title="seasonTimes.map((t, i) => `${t}: ${stat.time.values[i]}`).join(' · ')">
+                                    <div class="time-dist-bar" role="img" :aria-label="'Einsätze je Uhrzeit: ' + seasonTimes.map((t, i) => `${t} ${stat.time.values[i]}`).join(', ')">
+                                        <span v-for="(t, i) in seasonTimes" :key="t" :style="{ flexGrow: stat.time.values[i], background: seasonTimeColors[t] }"></span>
+                                    </div>
+                                    <div class="time-dist-meta">
+                                        <span class="time-dist-nums"><span v-for="(t, i) in seasonTimes" :key="t"><i class="time-dot" :style="{ background: seasonTimeColors[t] }"></i>{{ stat.time.values[i] }}</span></span>
+                                        <span class="time-dist-state" :class="'is-' + stat.time.level" :title="stat.time.note">{{ timeLevelLabel(stat.time) }}</span>
+                                    </div>
+                                </div>
+                            </td>
+"""
+
+TIME_LEGEND_HTML = """            <p class="time-dist-legend">
+                <span>Uhrzeiten:</span>
+                <span v-for="t in seasonTimes" :key="t"><i class="time-dot" :style="{ background: seasonTimeColors[t] }"></i>{{ t }}</span>
+                <span>· „ausgeglichen“ = so gleichmäßig wie möglich verteilt (Doppel finden immer um 20:30 statt)</span>
+            </p>
+"""
+
+SEASON_2027_JS = """                // ---- 2027: Uhrzeiten-Verteilung, Abwesenheiten, Spieler-Überblick, Monatstrenner ----
+                const seasonTimes = ['19:00', '20:00', '21:00', '20:30'];
+                const seasonTimeColors = { '19:00': '#facc15', '20:00': '#f97316', '21:00': '#dc2626', '20:30': '#2563eb' };
+
+                const timeDistribution = computed(() => {
+                    const counts = {};
+                    matchesData.forEach(match => {
+                        matchdaySlots(match).forEach(slot => {
+                            const isDouble = slot.teams.some(team => team.length > 1);
+                            slot.teams.flat().forEach(player => {
+                                if (!counts[player]) counts[player] = { ...Object.fromEntries(seasonTimes.map(t => [t, 0])), doubles: 0 };
+                                counts[player][slot.time] += 1;
+                                if (isDouble) counts[player].doubles += 1;
+                            });
+                        });
+                    });
+                    return counts;
+                });
+
+                function timeBalance(name) {
+                    const counts = timeDistribution.value[name] || {};
+                    const values = seasonTimes.map(t => counts[t] || 0);
+                    const total = values.reduce((sum, value) => sum + value, 0);
+                    // Doppel finden immer um 20:30 statt. Bewertet wird daher die Abweichung
+                    // von der bestmöglichen Verteilung bei dieser Anzahl Doppel-Einsätze.
+                    const doubles = counts.doubles || 0;
+                    const fair = Math.max(Math.ceil(total / seasonTimes.length), doubles);
+                    const rest = total - Math.min(fair, total);
+                    const restValues = [0, 1, 2].map(i => Math.floor(rest / 3) + (i < rest % 3 ? 1 : 0));
+                    const bestValues = doubles > Math.ceil(total / seasonTimes.length)
+                        ? [...restValues, doubles]
+                        : seasonTimes.map((_, i) => Math.floor(total / 4) + (i < total % 4 ? 1 : 0));
+                    const bestSpread = total ? Math.max(...bestValues) - Math.min(...bestValues) : 0;
+                    // Anzahl Einsätze, die verlegt werden müssten, um die bestmögliche Verteilung zu erreichen.
+                    const desc = list => [...list].sort((x, y) => y - x);
+                    const bestSorted = desc(bestValues);
+                    const moves = desc(values).reduce((sum, value, i) => sum + Math.max(0, value - bestSorted[i]), 0);
+                    let note = season2027.timeNotes[name] || '';
+                    let level = 'none';
+                    if (total) level = note ? 'rule' : (moves === 0 ? 'ok' : (moves === 1 ? 'warn' : 'bad'));
+                    if (!note && bestSpread > 1) note = `${doubles} Doppel-Einsätze finden um 20:30 statt`;
+                    if (!note && moves) note = `${moves} Einsatz/Einsätze zu verlegen für eine optimale Verteilung`;
+                    return { values, total, spread: moves, level, note };
+                }
+
+                function timeLevelLabel(balance) {
+                    return {
+                        ok: 'ausgeglichen',
+                        warn: 'leicht ungleich',
+                        bad: 'ungleich',
+                        rule: 'Sonderregel',
+                        none: '–'
+                    }[balance.level];
+                }
+
+                const absenceSets = Object.fromEntries(
+                    Object.entries(season2027.absences).map(([player, dates]) => [player, new Set(dates)])
+                );
+
+                function isFilteredPlayerAbsent(m) {
+                    const player = currentFilter.value;
+                    return player !== 'ALL' && !!absenceSets[player] && absenceSets[player].has(m.date);
+                }
+
+                const filteredAbsenceCount = computed(() => matchesData.filter(isFilteredPlayerAbsent).length);
+
+                function monthLabel(idx) {
+                    const list = displayedMatches.value;
+                    const m = list[idx];
+                    if (!m || (idx > 0 && list[idx - 1].date.slice(0, 7) === m.date.slice(0, 7))) return '';
+                    return new Date(`${m.date}T00:00:00`).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+                }
+
+                function formatWeekdayDate(dateStr) {
+                    return new Date(`${dateStr}T00:00:00`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+                }
+
+                function relativeWhen(dateStr) {
+                    const days = Math.round((new Date(`${dateStr}T00:00:00`) - new Date(`${getTodayDateString()}T00:00:00`)) / 86400000);
+                    if (days <= 0) return 'heute';
+                    if (days === 1) return 'morgen';
+                    if (days < 7) return `in ${days} Tagen`;
+                    const weeks = Math.round(days / 7);
+                    return weeks === 1 ? 'in 1 Woche' : `in ${weeks} Wochen`;
+                }
+
+                const playerOverview = computed(() => {
+                    const name = currentFilter.value;
+                    if (name === 'ALL') return null;
+                    const todayStr = getTodayDateString();
+                    const ownMatches = matchesData.filter(m => getMatchPlayers(m).includes(name));
+                    const upcoming = ownMatches.filter(m => m.date >= todayStr && m.status !== 'Abgeschlossen');
+                    let next = null;
+                    const nextMatchday = upcoming[0];
+                    const slot = nextMatchday && matchdaySlots(nextMatchday).find(s => s.teams.some(team => team.includes(name)));
+                    if (slot) {
+                        const ownTeam = slot.teams.find(team => team.includes(name));
+                        const partners = ownTeam.filter(player => player !== name);
+                        const opponents = slot.teams.filter(team => team !== ownTeam).flat();
+                        const isDouble = slot.teams.some(team => team.length > 1);
+                        next = {
+                            when: relativeWhen(nextMatchday.date),
+                            date: formatWeekdayDate(nextMatchday.date),
+                            time: slot.time,
+                            type: isDouble ? 'Doppel' : 'Einzel',
+                            withText: [
+                                partners.length ? `mit ${partners.join(', ')}` : '',
+                                opponents.length ? `gegen ${opponents.join(' & ')}` : ''
+                            ].filter(Boolean).join(' ')
+                        };
+                    }
+                    const nextAbsence = (season2027.absences[name] || []).find(date => date >= todayStr);
+                    return {
+                        name,
+                        next,
+                        total: ownMatches.length,
+                        remaining: upcoming.length,
+                        rhythm: season2027.rhythm[name] || '',
+                        nextAbsence: nextAbsence ? formatWeekdayDate(nextAbsence) : ''
+                    };
+                });
+
+"""
+
+SEASON_2027_EXPORTS = """                    seasonTimes,
+                    seasonTimeColors,
+                    timeLevelLabel,
+                    isFilteredPlayerAbsent,
+                    filteredAbsenceCount,
+                    monthLabel,
+                    playerOverview,
+"""
+
+
+SEASON_2027_DESIGN_CSS = """    <style id="season-2027-design">
+        /* ===== 2027 Design-Feinschliff ===== */
+        :root { --s27-ink: #0b3550; --s27-petrol: #0f5f73; --s27-teal: #12796d; --s27-mist: #eef7f9; --s27-line: #d7e9ee; }
+        body { background: radial-gradient(ellipse at 10% -10%, rgba(15, 95, 115, .13), transparent 38%), radial-gradient(ellipse at 95% 0%, rgba(18, 121, 109, .08), transparent 30%), #f3f7f8; }
+        body.dark { background: radial-gradient(ellipse at 10% -10%, rgba(34, 211, 238, .08), transparent 38%), #0f172a !important; }
+        .page-heading h1 { color: var(--s27-ink); }
+
+        /* Übersichtsleiste mit Tennisplatz-Linien */
+        .schedule-overview::before { position: absolute; inset: 0; content: ''; pointer-events: none; opacity: .14;
+            background:
+                linear-gradient(90deg, transparent calc(70% - 1px), #fff calc(70% - 1px), #fff 70%, transparent 70%),
+                linear-gradient(0deg, transparent calc(50% - 1px), #fff calc(50% - 1px), #fff 50%, transparent 50%) right / 30% 100% no-repeat; }
+        .schedule-overview .overview-copy > span:not(.text-gray-300) { padding: 5px 11px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .08); }
+
+        /* Karten */
+        .schedule-controls, .schedule-table-card, .season-card { border-color: var(--s27-line) !important; border-radius: 18px; box-shadow: 0 1px 2px rgba(11, 53, 80, .04), 0 10px 28px rgba(11, 53, 80, .06); }
+        .season-card { padding: 16px !important; }
+        .season-card h3 { color: var(--s27-ink) !important; font-size: 12px; letter-spacing: .1em; }
+        .season-card .bg-emerald-800 { border-color: var(--s27-petrol) !important; background: var(--s27-petrol) !important; }
+        .season-card .bg-emerald-800:hover { background: var(--s27-ink) !important; }
+        .player-filter-pill.is-active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--s27-petrol), 0 5px 14px rgba(15, 95, 115, .25); }
+        .match-players .player-badge.is-filtered, .matchday-team .player-badge.is-filtered { border-color: var(--s27-ink) !important; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--s27-petrol), 0 3px 9px rgba(11, 53, 80, .25); }
+
+        /* Spielplantabelle */
+        #schedule-table thead th { padding: 13px 14px 11px; background: var(--s27-ink); vertical-align: bottom; }
+        #schedule-table thead th small { display: block; margin-top: 3px; color: rgba(207, 250, 254, .62); font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: none; }
+        #schedule-table thead th:last-child small { color: rgba(207, 250, 254, .62) !important; }
+        .th-time { display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+        .th-time .time-dot { width: 9px; height: 9px; flex-basis: 9px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .18); }
+        #schedule-table thead th.court2-head { background: #0d4459; }
+        #schedule-table td { padding: 12px 14px; }
+        #schedule-table td.court2-cell { background: rgba(15, 95, 115, .035); }
+        #schedule-table .player-badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; box-shadow: 0 1px 1px rgba(15, 23, 42, .05); }
+        #schedule-table .match-players { gap: 6px; }
+        #schedule-table .match-players > .hidden.md\\:inline { display: inline-grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #f1f5f9; color: #94a3b8 !important; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+        #schedule-table .team-stack { gap: 4px !important; padding: 4px; border: 1px dashed #cfe3e9; border-radius: 12px; background: rgba(255, 255, 255, .7); }
+        #schedule-table tbody tr.matchday-row:hover { background-color: #f6fbfc; }
+        #schedule-table tbody tr.is-next-match { background-color: #ecf8fa !important; box-shadow: inset 4px 0 0 var(--s27-petrol); }
+        .next-match-label { background: var(--s27-petrol); }
+
+        /* Monatstrenner als Pille mit Linie */
+        #schedule-table tbody tr.month-separator td { padding: 14px 14px 6px; background: #fff; }
+        #schedule-table tbody tr.month-separator td span { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px; border-radius: 999px; background: var(--s27-mist); color: var(--s27-petrol); }
+
+        /* Statistik */
+        .season-card .stats-head { background: var(--s27-ink) !important; }
+        .season-card .stats-head th { padding-block: 11px; font-size: 11px; letter-spacing: .03em; }
+        .season-card .stats-head th:hover { background: var(--s27-petrol) !important; }
+        .season-card .stats-head th:first-child { border-top-left-radius: 10px; }
+        .season-card .stats-head th:last-child { border-top-right-radius: 10px; }
+        .season-card tbody tr:nth-child(even) { background: #f8fbfc; }
+        .season-card tbody td { font-variant-numeric: tabular-nums; }
+
+        /* Regelkarten mit Spielerfarbe */
+        .rule-card { position: relative; overflow: hidden; border-color: var(--s27-line) !important; border-radius: 12px !important; background: #fff !important; padding-top: 14px !important; }
+        .rule-card::before { position: absolute; inset: 0 0 auto; height: 4px; content: ''; background: var(--rule-accent, var(--s27-petrol)); }
+        .rule-card ul ul { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px !important; padding-left: 0 !important; list-style: none; }
+        .rule-card ul ul > li { margin: 0 !important; padding: 1px 8px; border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; color: #475569; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .dark .rule-card ul ul > li { border-color: #334155; background: #1f2937; color: #cbd5e1; }
+
+        /* Dark Mode */
+        .dark .page-heading h1 { color: #e0f7fb; }
+        .dark .schedule-controls, .dark .schedule-table-card, .dark .season-card { border-color: #1f3b47 !important; }
+        .dark #schedule-table thead th { background: #0b2a36; }
+        .dark #schedule-table thead th.court2-head { background: #0a3443; }
+        .dark #schedule-table td.court2-cell { background: rgba(34, 211, 238, .03); }
+        .dark #schedule-table .team-stack { border-color: #24576a; background: rgba(15, 23, 42, .4); }
+        .dark #schedule-table .match-players > .hidden.md\\:inline { background: #1f2937; }
+        .dark #schedule-table tbody tr.matchday-row:hover { background-color: #132c34; }
+        .dark #schedule-table tbody tr.is-next-match { background-color: rgba(15, 95, 115, .3) !important; }
+        .dark #schedule-table tbody tr.month-separator td { background: #1f2937; }
+        .dark #schedule-table tbody tr.month-separator td span { background: #132c34; color: #a5f3fc; }
+        .dark .season-card h3 { color: #a5f3fc !important; }
+        .dark .season-card tbody tr:nth-child(even) { background: rgba(255, 255, 255, .02); }
+        .dark .rule-card { border-color: #1f3b47 !important; background: #111827 !important; }
+
+        @media (max-width: 767px) {
+            #schedule-table td { padding: .5rem .35rem; }
+            #schedule-table .player-badge { padding: .2rem .45rem; font-size: 10px; }
+            #schedule-table .match-players { gap: .25rem; }
+            #schedule-table thead th small { display: none; }
+        }
+        @media print {
+            #schedule-table thead th, .season-card .stats-head { background: #fff !important; color: #000 !important; }
+            .th-time { color: #000; }
+            .schedule-overview::before { display: none; }
+        }
+    </style>
+"""
+
+
+
+def apply_2027_design(page, replace_once, replace_every):
+    """Visual polish for 2027; markup hooks for SEASON_2027_DESIGN_CSS."""
+    page = replace_once(page, "</head>", SEASON_2027_DESIGN_CSS + "</head>", "</head> (Design)")
+    for time, color, sub in (("19:00", "#facc15", "Platz 1 · Einzel"), ("20:00", "#f97316", "Platz 1 · Einzel"), ("21:00", "#dc2626", "Platz 1 · Einzel")):
+        page = replace_once(
+            page,
+            f'<th class="py-2 px-1.5">{time} Uhr</th>',
+            f'<th class="py-2 px-1.5"><span class="th-time"><i class="time-dot" style="background:{color}"></i>{time} Uhr</span><small>{sub}</small></th>',
+            f"Tabellenkopf {time}",
+        )
+    page = replace_once(
+        page,
+        '<th class="py-2 px-1.5">Doppel / Einzel <span>(20:30)</span></th>',
+        '<th class="py-2 px-1.5 court2-head"><span class="th-time"><i class="time-dot" style="background:#2563eb"></i>20:30 Uhr</span><small>Platz 2 · Doppel / Einzel</small></th>',
+        "Tabellenkopf 20:30",
+    )
+    page = replace_once(
+        page,
+        '<!-- Platz 2 - Doppel / Einzel (20:30) -->\n                        <td class="py-2 px-1.5">',
+        '<!-- Platz 2 - Doppel / Einzel (20:30) -->\n                        <td class="py-2 px-1.5 court2-cell">',
+        "Platz-2-Zelle",
+    )
+    page = replace_every(
+        page,
+        '<span class="inline-flex flex-col gap-0.5">',
+        '<span class="team-stack inline-flex flex-col gap-0.5">',
+        "Doppel-Teams",
+        expected=2,
+    )
+    card = '<div class="no-print bg-white dark:bg-gray-800 border border-emerald-200 dark:border-emerald-900 rounded-lg p-3'
+    page = replace_every(page, card, card.replace('class="no-print ', 'class="no-print season-card '), "Statistik-/Regelkarten", expected=2)
+    page = replace_once(page, '<tr class="bg-emerald-800 text-white select-none">', '<tr class="stats-head bg-emerald-800 text-white select-none">', "Statistik-Kopfzeile")
+    page = replace_once(
+        page,
+        'class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded p-2.5 text-xs flex flex-col justify-between shadow-2xs transition-opacity duration-200">',
+        ':style="{ \'--rule-accent\': playerColors[player] ? playerColors[player].border : \'#0f5f73\' }"\n'
+        '                    class="rule-card bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded p-2.5 text-xs flex flex-col justify-between shadow-2xs transition-opacity duration-200">',
+        "Regelkarte",
+    )
+    return page
+
+
 def render_from_2026_template(schedule, games, doubles):
     template_path = Path(__file__).with_name("index.html")
     page = template_path.read_text(encoding="utf-8")
@@ -742,53 +1098,79 @@ def render_from_2026_template(schedule, games, doubles):
             raise RuntimeError(f"Could not replace {name} data in index.html")
         return updated
 
-    page = page.replace('"van de Loo": { bg: \'#bae6fd\', text: \'#111827\', border: \'#38bdf8\' }', '"Van de Looh": { bg: \'#bae6fd\', text: \'#111827\', border: \'#38bdf8\' }')
-    page = re.sub(
+    def replace_once(source, old, new, label):
+        # Strict replacement: fail loudly instead of silently producing an outdated 2027 page.
+        count = source.count(old)
+        if count != 1:
+            raise RuntimeError(f"2027-Template: Anker '{label}' {count}× statt genau 1× in index.html gefunden")
+        return source.replace(old, new)
+
+    def replace_every(source, old, new, label, expected):
+        count = source.count(old)
+        if count != expected:
+            raise RuntimeError(f"2027-Template: Anker '{label}' {count}× statt {expected}× in index.html gefunden")
+        return source.replace(old, new)
+
+    # --- Spielerfarben & Badges (2027 dimmt Spieler je nach Beteiligung statt ganzer Zeilen) ---
+    page = replace_once(
+        page,
+        '"van de Loo": { bg: \'#bae6fd\', text: \'#111827\', border: \'#38bdf8\' }',
+        '"Van de Looh": { bg: \'#bae6fd\', text: \'#111827\', border: \'#38bdf8\' }',
+        "Spielerfarbe van de Loo",
+    )
+    page, count = re.subn(
         r"formatPlayerBadge\(([^,\n]+), (m\.status === 'Abgeschlossen')\)",
         lambda match: f"formatPlayerBadge({match.group(1)}, {match.group(2)}, getSlotPlayers(m.{match.group(1).split('.')[1]}))",
         page,
     )
-    page = page.replace(
+    if count != 12:
+        raise RuntimeError(f"2027-Template: {count} statt 12 Spieler-Badges in der Spielplantabelle gefunden")
+    page = replace_once(
+        page,
         "function formatPlayerBadge(player, isFinished) {",
         "function formatPlayerBadge(player, isFinished, matchPlayers = []) {",
+        "formatPlayerBadge-Signatur",
     )
-    page = page.replace(
-        "const shortName = player.length > 4 ? `${player.slice(0, 4)}...` : player;\n                    return `<span title=\"${player}\" style=\"background-color: ${colors.bg}; border-color: ${colors.border}; color: ${colors.text}; opacity: ${opacity} !important;\" class=\"player-badge inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-semibold shadow-2xs transition\">",
-        "const shortName = player.length > 4 ? `${player.slice(0, 4)}...` : player;\n                    const filteredClass = currentFilter.value !== 'ALL' && isFiltered ? 'is-filtered' : '';\n                    return `<span title=\"${player}\" style=\"background-color: ${colors.bg}; border-color: ${colors.border}; color: ${colors.text}; opacity: ${opacity} !important;\" class=\"player-badge inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-semibold shadow-2xs transition ${filteredClass}\">",
-    )
-    page = page.replace(
+    page = replace_once(
+        page,
         """let opacityClass = '';\n                    if (currentFilter.value !== 'ALL' && !isFiltered) {\n                        opacityClass = 'opacity-30';\n                    }""",
         """const opacity = currentFilter.value === 'ALL' || isFiltered\n                        ? 1\n                        : (matchPlayers.includes(currentFilter.value) ? 0.7 : 0.4);""",
+        "Badge-Deckkraft",
     )
-    page = page.replace("color: ${colors.text};\"", "color: ${colors.text}; opacity: ${opacity} !important;\"")
-    page = page.replace("shadow-2xs transition ${opacityClass}", "shadow-2xs transition")
-    page = page.replace(" opacity-25", "")
-    page = page.replace("                    formatPlayerBadge,\n                    getRowClass,", "                    formatPlayerBadge,\n                    getSlotPlayers,\n                    getRowClass,")
+    page = replace_once(page, "color: ${colors.text};\"", "color: ${colors.text}; opacity: ${opacity} !important;\"", "Badge-Stil")
+    page = replace_once(page, "shadow-2xs transition ${opacityClass}", "shadow-2xs transition", "Badge-Klassen")
+    page = replace_every(page, " opacity-25", "", "Zeilen-Abblendung", expected=2)
+
+    # --- Daten ---
     page = replace_assignment(page, "matchesData", "playerRules", matches_data)
     page = replace_assignment(page, "playerRules", "playerStats", rules)
     page = replace_assignment(page, "playerStats", "topfA", stats)
+    season = {
+        "absences": {p: [DATES[d].isoformat() for d in sorted(days)] for p, days in ABSENCES.items()},
+        "timeNotes": {
+            "Dedores": "Zeitvorgabe 19:00/20:00",
+            "Quante": "Sonderplanung (3× Doppel, 1× Einzel)",
+        },
+        "rhythm": {
+            "Trojanski": "mindestens 1 Spieltag Pause",
+            "Van de Looh": "mindestens 3 Spieltage Pause (ca. monatlich)",
+            "Knust": "ca. alle zwei Wochen",
+        },
+    }
     pattern = r"const topfA = .*?;\s*const \{ createApp"
-    replacement = f"const topfA = {json.dumps(['Prodehl', 'Beumer', 'Heyn'], ensure_ascii=False)};\n\n        const {{ createApp"
-    page, count = re.subn(pattern, replacement, page, count=1, flags=re.S)
+    replacement = (
+        f"const topfA = {json.dumps(['Prodehl', 'Beumer', 'Heyn'], ensure_ascii=False)};\n"
+        f"        const season2027 = {json.dumps(season, ensure_ascii=False, indent=4)};\n\n"
+        "        const { createApp"
+    )
+    page, count = re.subn(pattern, lambda _: replacement, page, count=1, flags=re.S)
     if count != 1:
         raise RuntimeError("Could not replace topfA data in index.html")
 
+    # --- Kopfbereich & Saison-Akzent (Punkt 4) ---
     page = re.sub(r"<title>.*?</title>", "<title>Tennis-Spielplan zweite Saisonhälfte 2027</title>", page, count=1)
-    page = page.replace("<b>13</b> Spieltage (Saison 2026/2027)", "<b>17</b> Spieltage (2. Saisonhälfte 2027)")
-    page = page.replace("Nächster Spieltag: <b>06.10.2026</b> (#1)", "Nächster Spieltag: <b>05.01.2027</b> (#14)")
-    page = page.replace("d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })", "d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })")
-    page = page.replace(
-        ".page-heading h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 2px 0 0; color: #123b2d; font-size: clamp(1.55rem, 3vw, 2.35rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.05; }",
-        ".page-heading h1 { display: flex; align-items: center; gap: 12px; margin: 2px 0 0; color: #123b2d; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.05; }",
-    )
-    page = page.replace(
-        ".year-switcher { display: inline-flex; align-items: center; gap: 3px; margin-top: 10px; padding: 3px; border: 1px solid #d5e6dc; border-radius: 999px; background: #eaf3ed; }",
-        ".year-switcher { display: inline-flex; align-items: center; gap: 2px; margin: 0; padding: 2px; border: 1px solid #d5e6dc; border-radius: 999px; background: #eaf3ed; }",
-    )
-    page = page.replace(
-        ".year-switcher a, .year-switcher span { display: inline-flex; align-items: center; min-height: 30px; padding: 5px 12px; border-radius: 999px; color: #456457; font-size: .76rem; font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s; }",
-        ".year-switcher a, .year-switcher span { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 9px; border-radius: 999px; color: #456457; font-size: .78rem; font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s; }",
-    )
+    page = replace_once(page, '<meta name="theme-color" content="#075238">', '<meta name="theme-color" content="#0f5f73">', "theme-color")
+    page = replace_once(page, "<b>13</b> Spieltage (Saison 2026/2027)", "<b>17</b> Spieltage (2. Saisonhälfte 2027)", "Spieltage-Zähler")
     heading = (
         '<div class="heading-title">\n'
         '                <h1><img src="icons/icon-192.png" alt="" class="h-11 w-11 rounded-xl shadow-sm">'
@@ -806,21 +1188,152 @@ def render_from_2026_template(schedule, games, doubles):
         '<nav class="year-switcher no-print" aria-label="Spielplanjahr">\n'
         '                    <a href="index.html">2026</a>\n'
         '                    <span aria-current="page">2027</span>\n'
-        '                </nav>'
+        '                </nav>\n'
+        '                <span class="season-badge">2. Saisonhälfte · Jan–Apr 2027</span>'
     )
-    count = page.count(old_switcher)
-    if count != 1:
-        raise RuntimeError("Could not update plan year switcher in index.html")
-    page = page.replace(old_switcher, new_switcher)
-    page = page.replace("tennis_spielplan_statistik_2026_2027.csv", "tennis_spielplan_statistik_2027_zweite_haelfte.csv")
-    page = page.replace("tennis_spielplan_gesamtsaison_2026_2027.ics", "tennis_spielplan_2027_zweite_haelfte.ics")
-    page = page.replace("Stand: 21.09.2026", "Stand: 01.10.2026")
+    page = replace_once(page, old_switcher, new_switcher, "Jahresumschalter")
+    page = replace_once(
+        page,
+        "`tennis_spielplan_${player.toLowerCase().split(' ').join('_')}.ics`",
+        "`tennis_spielplan_2027_${player.toLowerCase().split(' ').join('_')}.ics`",
+        "ICS-Dateiname",
+    )
+    page = replace_once(page, '"X-WR-CALNAME:GW Tennis",', '"X-WR-CALNAME:GW Tennis 2027",', "Kalendername")
+    page = replace_once(page, "</head>", SEASON_2027_CSS + "</head>", "</head>")
+
+    # --- Spieler-Überblick unter dem Filter (Punkt 3) & Abwesenheiten im Filterstatus (Punkt 2) ---
+    page = replace_once(
+        page,
+        "Filter: {{ currentFilter }} ({{ filteredMatches.length }} Spieltage)",
+        "Filter: {{ currentFilter }} ({{ filteredMatches.length }} Spieltage<template v-if=\"filteredAbsenceCount\"> · {{ filteredAbsenceCount }}× abwesend</template>)",
+        "Filterstatus",
+    )
+    page = replace_once(
+        page,
+        '            </div>\n            <div class="no-print flex items-center gap-2">\n                <button @click="togglePastMatches"',
+        PLAYER_OVERVIEW_HTML + '            </div>\n            <div class="no-print flex items-center gap-2">\n                <button @click="togglePastMatches"',
+        "Spieler-Überblick",
+    )
+
+    # --- Spielplantabelle: Monatstrenner (Punkt 5) & Abwesenheit (Punkt 2) ---
+    page = replace_once(
+        page,
+        '                    <tr v-for="(m, idx) in displayedMatches" :key="m.spieltag"\n',
+        '                    <template v-for="(m, idx) in displayedMatches" :key="m.spieltag">\n'
+        '                    <tr v-if="monthLabel(idx)" class="month-separator"><td colspan="5"><span>{{ monthLabel(idx) }}</span></td></tr>\n'
+        '                    <tr\n',
+        "Tabellenzeile",
+    )
+    page = replace_once(
+        page,
+        "                        </template>\n                    </tr>\n                </tbody>",
+        "                        </template>\n                    </tr>\n                    </template>\n                </tbody>",
+        "Tabellenende",
+    )
+    page = replace_once(
+        page,
+        ":class=\"[getRowClass(m, idx), { 'is-next-match': isNextUpcoming(m, idx) }]\"",
+        ":class=\"[getRowClass(m, idx), { 'is-next-match': isNextUpcoming(m, idx), 'is-absent-row': isFilteredPlayerAbsent(m) }]\"",
+        "Zeilenklassen",
+    )
+    page = replace_once(
+        page,
+        "                        </td>\n                        <!-- Platz 1 (19:00) -->",
+        "                            <span v-if=\"isFilteredPlayerAbsent(m)\" class=\"absence-pill\" :title=\"currentFilter + ' ist an diesem Spieltag abwesend'\">abwesend</span>\n"
+        "                        </td>\n                        <!-- Platz 1 (19:00) -->",
+        "Datumszelle",
+    )
+
+    # --- Statistik: Uhrzeiten-Verteilung (Punkt 1) ---
+    ratio_th = "<th @click=\"sortBy('ratio')\" class=\"p-2 text-center font-semibold cursor-pointer hover:bg-emerald-700\">Doppel-Anteil {{ sortColumn === 'ratio' ? (sortDirection === 'asc' ? '▲' : '▼') : '↕' }}</th>\n"
+    page = replace_once(
+        page,
+        ratio_th,
+        ratio_th
+        + "                            <th @click=\"sortBy('timeSpread')\" class=\"p-2 text-center font-semibold cursor-pointer hover:bg-emerald-700\" title=\"Einsätze je Uhrzeit: 19:00 · 20:00 · 21:00 · 20:30\">Uhrzeiten {{ sortColumn === 'timeSpread' ? (sortDirection === 'asc' ? '▲' : '▼') : '↕' }}</th>\n",
+        "Statistik-Kopf Doppel-Anteil",
+    )
+    ratio_td = "                                    {{ stat.ratio }}%\n                                </span>\n                            </td>\n"
+    page = replace_once(page, ratio_td, ratio_td + TIME_CELL_HTML, "Statistik-Zelle Doppel-Anteil")
+    cost_hint = '<p class="mb-2 text-[10px] text-gray-500 dark:text-gray-400">Der Kostenanteil zeigt den prozentualen Anteil an den Gesamtkosten. Bei Eingabe eines Gesamtbetrags werden die individuellen Anteile in Euro angezeigt.</p>\n'
+    page = replace_once(page, cost_hint, cost_hint + TIME_LEGEND_HTML, "Statistik-Hinweis")
+    page = replace_once(
+        page,
+        "                            kostenProzent,\n                            kostenEuro\n                        };",
+        "                            kostenProzent,\n                            kostenEuro,\n                            time: timeBalance(name),\n                            timeSpread: timeBalance(name).spread\n                        };",
+        "Statistik-Zeile",
+    )
+    page = replace_once(
+        page,
+        "let csv = `Spieler;Einzel;Doppel;Gesamt Spiele;Doppel-Anteil (%);${kostenanteilHeader};Kosten\\n`;",
+        "let csv = `Spieler;Einzel;Doppel;Gesamt Spiele;Doppel-Anteil (%);19:00;20:00;21:00;20:30;Uhrzeiten;${kostenanteilHeader};Kosten\\n`;",
+        "CSV-Kopf",
+    )
+    page = replace_once(
+        page,
+        "csv += `${s.name};${s.einzel};${s.doppel};${s.total};${s.ratio}%;${costShare};${s.kosten}\\n`;",
+        "csv += `${s.name};${s.einzel};${s.doppel};${s.total};${s.ratio}%;${s.time.values.join(';')};${timeLevelLabel(s.time)};${costShare};${s.kosten}\\n`;",
+        "CSV-Zeile",
+    )
+    page = replace_once(page, "tennis_spielplan_statistik_2026_2027.csv", "tennis_spielplan_statistik_2027_zweite_haelfte.csv", "CSV-Dateiname")
+
+    # --- Vue-Logik für alle 2027-Ergänzungen ---
+    page = replace_once(page, "                return {\n                    matchesData,\n", SEASON_2027_JS + "                return {\n                    matchesData,\n" + SEASON_2027_EXPORTS, "setup-Rückgabe")
+    page = replace_once(
+        page,
+        "                    formatPlayerBadge,\n                    getRowClass,",
+        "                    formatPlayerBadge,\n                    getSlotPlayers,\n                    getRowClass,",
+        "setup-Rückgabe getSlotPlayers",
+    )
+    page = apply_2027_design(page, replace_once, replace_every)
     return page
 
 
+SCHEDULE_FILE = Path(__file__).with_name("schedule_2027.json")
+
+
+def load_frozen_schedule():
+    """Load the published 2027 schedule so re-rendering never reshuffles pairings."""
+    doc = json.loads(SCHEDULE_FILE.read_text(encoding="utf-8"))
+    matches = []
+    for entry in doc["matchdays"]:
+        day = int(entry["day"])
+        if DATES[day].isoformat() != entry["date"]:
+            raise ValueError(f"{SCHEDULE_FILE.name}: Datum von Spieltag {day} passt nicht zu DATES")
+        matches.append({
+            "day": day,
+            "date": DATES[day],
+            "singles": [tuple(pair) for pair in entry["singles"]],
+            "teams": [tuple(team) for team in entry["teams"]] if entry["teams"] is not None else None,
+        })
+    return matches
+
+
+def save_frozen_schedule(matches):
+    doc = json.loads(SCHEDULE_FILE.read_text(encoding="utf-8")) if SCHEDULE_FILE.exists() else {}
+    doc["matchdays"] = [
+        {
+            "day": m["day"],
+            "date": m["date"].isoformat(),
+            "singles": [list(pair) for pair in m["singles"]],
+            "teams": [list(team) for team in m["teams"]] if m["teams"] else None,
+        }
+        for m in matches
+    ]
+    SCHEDULE_FILE.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    schedule = apply_manual_overrides(generate())
+    import sys
+
+    # Default: render the published plan from schedule_2027.json.
+    # `python3 generate_2027.py --neu` draws a completely new plan and overwrites that file.
+    regenerate = "--neu" in sys.argv[1:] or not SCHEDULE_FILE.exists()
+    base_schedule = generate() if regenerate else load_frozen_schedule()
+    schedule = apply_manual_overrides(base_schedule)
     games, doubles = validate(schedule)
+    if regenerate:
+        save_frozen_schedule(schedule)
     output = Path(__file__).with_name("spielplan_2027.html")
     generated_html = render_from_2026_template(schedule, games, doubles)
     output.write_text(generated_html, encoding="utf-8")
