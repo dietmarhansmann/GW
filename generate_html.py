@@ -396,7 +396,7 @@ for r in raw_rows:
             doppel_keys = []
             num_needed = 8
 
-        if spieltag == 13 or date_val == '2026-12-29':
+        if spieltag == 12 or date_val == '2026-12-22':
             status = 'Reserviert für alle'
             is_dw = (spieltag % 2 == 1)
             matches.append({
@@ -807,7 +807,7 @@ for r in raw_rows:
                 players_set.add(slots[k])
 
         status = str(r[19] or 'Geplant')
-        if spieltag == 13 or date_val == '2026-12-29':
+        if spieltag == 12 or date_val == '2026-12-22':
             status = 'Reserviert für alle'
 
         matches.append({

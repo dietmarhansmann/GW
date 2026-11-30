@@ -21,7 +21,7 @@ func drawIcon(size: Int, output: String) throws {
         hasAlpha: true,
         isPlanar: false,
         colorSpaceName: .deviceRGB,
-        bytesPerRow: 0,
+        bytesPerRow: 0,cla
         bitsPerPixel: 0
     )!
     image.addRepresentation(bitmap)

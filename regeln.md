@@ -11,7 +11,7 @@ Dieses Dokument fasst alle geschäftlichen Regeln, Spielerpräferenzen, Abwesenh
   - Spalten C bis M: Platz 1 (Einzel-Matches zu den Zeiten 19:00, 20:00, 21:00)
   - Spalten N bis S: Platz 2 (Doppel-Match mit 4 Spielern um 20:30)
 - **Saison-Einschränkung**: Der Spielplan wird für die Anwendung exklusiv auf das Jahr 2026 eingeschränkt (**Spieltage 1 bis 13**).
-- **Sonder-Spieltag (Spieltag 13)**: Der Termin am **29.12.2026** ist als „Reserviert für alle“ definiert. Es sind hierbei keine festen Spieler vorgesehen oder vorzuplanen.
+- **Sonder-Spieltag (Spieltag 12)**: Der Termin am **22.12.2026** ist als „Reserviert für alle“ definiert. Es sind hierbei keine festen Spieler vorgesehen oder vorzuplanen. (Stand: Spieltag 12 und 13 getauscht; vorher war der Sonder-Spieltag der 29.12.2026 = Spieltag 13.) Spieltag 13 (29.12.2026) ist ein regulärer Doppel-Spieltag mit 10 Spielern.
 
 ---
 
@@ -221,7 +221,7 @@ Das Python-Skript `generate_html.py` ist der zentrale Generator für den interak
 
 ### C. Regel-Engine & Status-Tracking pro Spieltag
 Für jeden Spieltag (beschränkt auf Saison 2026, Spieltage 1–13) läuft folgende Pipeline ab:
-1. **Sonder-Spieltag (Spieltag 13 / 29.12.2026)**:
+1. **Sonder-Spieltag (Spieltag 12 / 22.12.2026)**:
    - Kurzschluss/Short-Circuit: Keine festen Zuweisungen, Status wird als `Reserviert für alle` gesetzt.
 2. **Vorab-Prüfung von Hard-Ratio-Regeln**:
    - Spieler mit 100% Doppel (`ratio >= 1.0`) oder 0% Doppel (`ratio <= 0.0`) werden vorab in die korrekten Kategorien (Einzel vs. Doppel) gelenkt.
