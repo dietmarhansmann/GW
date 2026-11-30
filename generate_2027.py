@@ -719,11 +719,6 @@ SEASON_2027_CSS = """    <style id="season-2027">
         .time-dist-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .time-dist-nums { display: inline-flex; gap: 7px; color: #374151; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .time-dist-nums > span { display: inline-flex; align-items: center; gap: 3px; }
-        .time-dist-state { padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
-        .time-dist-state.is-ok { background: #dcfce7; color: #166534; }
-        .time-dist-state.is-warn { background: #fef3c7; color: #92400e; }
-        .time-dist-state.is-bad { background: #fee2e2; color: #991b1b; }
-        .time-dist-state.is-rule, .time-dist-state.is-none { background: #e5e7eb; color: #374151; }
         .time-dist-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -2px 0 8px; color: #6b7280; font-size: 10px; }
         .time-dist-legend > span { display: inline-flex; align-items: center; gap: 4px; }
         .dark .time-dist-bar { background: #374151; }
@@ -751,7 +746,6 @@ TIME_CELL_HTML = """                            <td class="p-2">
                                     </div>
                                     <div class="time-dist-meta">
                                         <span class="time-dist-nums"><span v-for="(t, i) in seasonTimes" :key="t"><i class="time-dot" :style="{ background: seasonTimeColors[t] }"></i>{{ stat.time.values[i] }}</span></span>
-                                        <span class="time-dist-state" :class="'is-' + stat.time.level" :title="stat.time.note">{{ timeLevelLabel(stat.time) }}</span>
                                     </div>
                                 </div>
                             </td>
@@ -760,7 +754,6 @@ TIME_CELL_HTML = """                            <td class="p-2">
 TIME_LEGEND_HTML = """            <p class="time-dist-legend">
                 <span>Uhrzeiten:</span>
                 <span v-for="t in seasonTimes" :key="t"><i class="time-dot" :style="{ background: seasonTimeColors[t] }"></i>{{ t }}</span>
-                <span>· „ausgeglichen“ = so gleichmäßig wie möglich verteilt (Doppel finden immer um 20:30 statt)</span>
             </p>
 """
 
@@ -785,38 +778,7 @@ SEASON_2027_JS = """                // ---- 2027: Uhrzeiten-Verteilung, Abwesenh
 
                 function timeBalance(name) {
                     const counts = timeDistribution.value[name] || {};
-                    const values = seasonTimes.map(t => counts[t] || 0);
-                    const total = values.reduce((sum, value) => sum + value, 0);
-                    // Doppel finden immer um 20:30 statt. Bewertet wird daher die Abweichung
-                    // von der bestmöglichen Verteilung bei dieser Anzahl Doppel-Einsätze.
-                    const doubles = counts.doubles || 0;
-                    const fair = Math.max(Math.ceil(total / seasonTimes.length), doubles);
-                    const rest = total - Math.min(fair, total);
-                    const restValues = [0, 1, 2].map(i => Math.floor(rest / 3) + (i < rest % 3 ? 1 : 0));
-                    const bestValues = doubles > Math.ceil(total / seasonTimes.length)
-                        ? [...restValues, doubles]
-                        : seasonTimes.map((_, i) => Math.floor(total / 4) + (i < total % 4 ? 1 : 0));
-                    const bestSpread = total ? Math.max(...bestValues) - Math.min(...bestValues) : 0;
-                    // Anzahl Einsätze, die verlegt werden müssten, um die bestmögliche Verteilung zu erreichen.
-                    const desc = list => [...list].sort((x, y) => y - x);
-                    const bestSorted = desc(bestValues);
-                    const moves = desc(values).reduce((sum, value, i) => sum + Math.max(0, value - bestSorted[i]), 0);
-                    let note = season2027.timeNotes[name] || '';
-                    let level = 'none';
-                    if (total) level = note ? 'rule' : (moves === 0 ? 'ok' : (moves === 1 ? 'warn' : 'bad'));
-                    if (!note && bestSpread > 1) note = `${doubles} Doppel-Einsätze finden um 20:30 statt`;
-                    if (!note && moves) note = `${moves} Einsatz/Einsätze zu verlegen für eine optimale Verteilung`;
-                    return { values, total, spread: moves, level, note };
-                }
-
-                function timeLevelLabel(balance) {
-                    return {
-                        ok: 'ausgeglichen',
-                        warn: 'leicht ungleich',
-                        bad: 'ungleich',
-                        rule: 'Sonderregel',
-                        none: '–'
-                    }[balance.level];
+                    return { values: seasonTimes.map(t => counts[t] || 0) };
                 }
 
                 const absenceSets = Object.fromEntries(
@@ -890,7 +852,6 @@ SEASON_2027_JS = """                // ---- 2027: Uhrzeiten-Verteilung, Abwesenh
 
 SEASON_2027_EXPORTS = """                    seasonTimes,
                     seasonTimeColors,
-                    timeLevelLabel,
                     isFilteredPlayerAbsent,
                     filteredAbsenceCount,
                     monthLabel,
@@ -1147,10 +1108,6 @@ def render_from_2026_template(schedule, games, doubles):
     page = replace_assignment(page, "playerStats", "topfA", stats)
     season = {
         "absences": {p: [DATES[d].isoformat() for d in sorted(days)] for p, days in ABSENCES.items()},
-        "timeNotes": {
-            "Dedores": "Zeitvorgabe 19:00/20:00",
-            "Quante": "Sonderplanung (3× Doppel, 1× Einzel)",
-        },
         "rhythm": {
             "Trojanski": "mindestens 1 Spieltag Pause",
             "Van de Looh": "mindestens 3 Spieltage Pause (ca. monatlich)",
@@ -1250,7 +1207,7 @@ def render_from_2026_template(schedule, games, doubles):
         page,
         ratio_th,
         ratio_th
-        + "                            <th @click=\"sortBy('timeSpread')\" class=\"p-2 text-center font-semibold cursor-pointer hover:bg-emerald-700\" title=\"Einsätze je Uhrzeit: 19:00 · 20:00 · 21:00 · 20:30\">Uhrzeiten {{ sortColumn === 'timeSpread' ? (sortDirection === 'asc' ? '▲' : '▼') : '↕' }}</th>\n",
+        + "                            <th class=\"p-2 text-center font-semibold\" title=\"Einsätze je Uhrzeit: 19:00 · 20:00 · 21:00 · 20:30\">Uhrzeiten</th>\n",
         "Statistik-Kopf Doppel-Anteil",
     )
     ratio_td = "                                    {{ stat.ratio }}%\n                                </span>\n                            </td>\n"
@@ -1260,19 +1217,19 @@ def render_from_2026_template(schedule, games, doubles):
     page = replace_once(
         page,
         "                            kostenProzent,\n                            kostenEuro\n                        };",
-        "                            kostenProzent,\n                            kostenEuro,\n                            time: timeBalance(name),\n                            timeSpread: timeBalance(name).spread\n                        };",
+        "                            kostenProzent,\n                            kostenEuro,\n                            time: timeBalance(name)\n                        };",
         "Statistik-Zeile",
     )
     page = replace_once(
         page,
         "let csv = `Spieler;Einzel;Doppel;Gesamt Spiele;Doppel-Anteil (%);${kostenanteilHeader};Kosten\\n`;",
-        "let csv = `Spieler;Einzel;Doppel;Gesamt Spiele;Doppel-Anteil (%);19:00;20:00;21:00;20:30;Uhrzeiten;${kostenanteilHeader};Kosten\\n`;",
+        "let csv = `Spieler;Einzel;Doppel;Gesamt Spiele;Doppel-Anteil (%);19:00;20:00;21:00;20:30;${kostenanteilHeader};Kosten\\n`;",
         "CSV-Kopf",
     )
     page = replace_once(
         page,
         "csv += `${s.name};${s.einzel};${s.doppel};${s.total};${s.ratio}%;${costShare};${s.kosten}\\n`;",
-        "csv += `${s.name};${s.einzel};${s.doppel};${s.total};${s.ratio}%;${s.time.values.join(';')};${timeLevelLabel(s.time)};${costShare};${s.kosten}\\n`;",
+        "csv += `${s.name};${s.einzel};${s.doppel};${s.total};${s.ratio}%;${s.time.values.join(';')};${costShare};${s.kosten}\\n`;",
         "CSV-Zeile",
     )
     page = replace_once(page, "tennis_spielplan_statistik_2026_2027.csv", "tennis_spielplan_statistik_2027_zweite_haelfte.csv", "CSV-Dateiname")
