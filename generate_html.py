@@ -1043,6 +1043,9 @@ html_template = """<!DOCTYPE html>
         .heading-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
         .heading-guide-link { font-size: .72rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: #08744f; text-decoration: underline; text-underline-offset: 2px; }
         .dark .heading-guide-link { color: #6ee7b7; }
+        .heading-tournament-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 10px 18px; border-radius: 12px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-size: .9rem; font-weight: 700; text-decoration: none; box-shadow: 0 2px 8px rgba(146, 64, 14, .15); }
+        .heading-tournament-btn:active { transform: scale(.97); }
+        .dark .heading-tournament-btn { background: #422006; border-color: #92400e; color: #fcd34d; }
         .page-heading h1 { display: flex; align-items: center; gap: 12px; margin: 2px 0 0; color: #123b2d; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.05; }
         .year-switcher { display: inline-flex; align-items: center; gap: 2px; margin: 0; padding: 2px; border: 1px solid #d5e6dc; border-radius: 999px; background: #eaf3ed; }
         .year-switcher a, .year-switcher span { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 9px; border-radius: 999px; color: #456457; font-size: .78rem; font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s; }
@@ -1186,7 +1189,7 @@ html_template = """<!DOCTYPE html>
     <div id="app" class="max-w-[98%] mx-auto">
         <header class="page-heading">
             <div class="heading-title">
-                <h1><img src="icons/icon-192.png" alt="" class="h-11 w-11 rounded-xl shadow-sm"><span class="heading-copy">GW Tennis<a href="tournament.html" class="heading-guide-link md:hidden" title="Turnier öffnen">🏆 Turnier</a><a href="anleitung.html" class="heading-guide-link md:hidden" title="Kurzanleitung öffnen">📖 Anleitung</a></span></h1>
+                <h1><img src="icons/icon-192.png" alt="" class="h-11 w-11 rounded-xl shadow-sm"><span class="heading-copy">GW Tennis<a href="tournament.html" class="heading-tournament-btn md:hidden" title="Turnier öffnen">🏆 Turnier</a><a href="anleitung.html" class="heading-guide-link md:hidden" title="Kurzanleitung öffnen">📖 Anleitung</a></span></h1>
                 <nav class="year-switcher no-print" aria-label="Spielplanjahr">
                     <span aria-current="page">2026</span>
                     <a href="spielplan_2027.html">2027</a>
