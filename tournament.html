@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#075238">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>GW Turnier — American Doubles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background: radial-gradient(ellipse at 12% 0%, rgba(16, 185, 129, .11), transparent 34%), #f4f7f5; }
+        /* Mobile: Platz für die fixe untere Aktionsleiste */
+        @media (max-width: 767px) {
+            body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        }
+        #app { max-width: 1080px; margin-inline: auto; }
+        .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 18px 4px 14px; }
+        .page-heading h1 { display: flex; align-items: center; gap: 12px; margin: 2px 0 0; color: #123b2d; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.05; }
+        .page-heading p { margin: 7px 0 0; color: #64776e; font-size: .88rem; }
+        .page-heading-mark { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid #d2e8dc; border-radius: 16px; background: linear-gradient(145deg, #fff, #e4f4eb); font-size: 1.45rem; box-shadow: 0 8px 20px rgba(15, 75, 50, .08); }
+        .overview-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border: 1px solid rgba(167, 243, 208, .32); border-radius: 20px; background: linear-gradient(115deg, #073d2e 0%, #08704f 68%, #16805a 100%); color: #f0fdf4; box-shadow: 0 14px 34px rgba(6, 78, 59, .17); margin-bottom: 12px; }
+        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 4px 14px rgba(15, 75, 50, .05); padding: 16px; margin-bottom: 12px; }
+        .card-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #4b5563; margin-bottom: 10px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; min-height: 36px; border-radius: 10px; font-size: .8rem; font-weight: 600; border: 1px solid transparent; transition: background-color .15s, transform .1s; cursor: pointer; }
+        .btn:active { transform: scale(.97); }
+        .btn-primary { background: #059669; color: #fff; box-shadow: 0 2px 8px rgba(5, 150, 105, .35); }
+        .btn-primary:hover { background: #047857; }
+        .btn-ghost { background: rgba(255,255,255,.12); color: #f0fdf4; border-color: rgba(255,255,255,.25); }
+        .btn-ghost:hover { background: rgba(255,255,255,.22); }
+        .btn-light { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+        .btn-light:hover { background: #e5e7eb; }
+        .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+        .btn-danger:hover { background: #fee2e2; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; min-height: 40px; border-radius: 999px; font-size: .85rem; font-weight: 600; border: 1px solid #d1d5db; background: #f9fafb; color: #374151; cursor: pointer; transition: all .15s; }
+        .chip:hover { border-color: #059669; }
+        .chip.is-in { background: #065f46; border-color: #065f46; color: #fff; }
+        .chip.is-in:hover { background: #047857; }
+        .chip .x { font-size: .7rem; opacity: .65; }
+        .team-name { font-weight: 650; color: #123b2d; }
+        .score-input { width: 52px; text-align: center; padding: 6px 4px; border: 1px solid #d1d5db; border-radius: 8px; font-size: .95rem; font-weight: 700; color: #111827; }
+        .score-input:focus { outline: 2px solid #059669; border-color: #059669; }
+        /* Mobile: 44px-Touch-Targets und 16px-Schrift (verhindert iOS-Zoom beim Fokus) */
+        @media (max-width: 767px) {
+            .score-input { flex: 1 1 0; min-width: 0; min-height: 44px; font-size: 16px; }
+            .btn { min-height: 44px; }
+            .card { padding: 12px; }
+        }
+        .winner-row { background: #ecfdf5; border-radius: 10px; }
+        .text-input { flex: 1; min-width: 0; padding: 10px 12px; min-height: 44px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-weight: 500; color: #111827; background: #fff; }
+        .text-input:focus { outline: 2px solid #059669; border-color: #059669; }
+        .mobile-action-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: #073d2e; border-top: 1px solid rgba(167, 243, 208, .25); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(6, 78, 59, .25); }
+        table.rank { width: 100%; border-collapse: collapse; font-size: .85rem; }
+        table.rank th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; }
+        table.rank td { padding: 7px 8px; border-bottom: 1px solid #f3f4f6; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen p-2 md:p-4">
+    <div id="app">
+        <div class="page-heading flex-wrap">
+            <div class="heading-copy">
+                <h1><span class="page-heading-mark">🏆</span> GW Turnier</h1>
+                <p>American Doubles · rotierende Partner · erste:r bis 11 Punkte gewinnt</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="index.html" class="btn btn-light">↩ Spielplan 2026</a>
+                <a href="spielplan_2027.html" class="btn btn-light">📅 Spielplan 2027</a>
+            </div>
+        </div>
+
+        <!-- Steuerleiste -->
+        <div class="overview-bar">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+                <span>👥 <b>{{ players.length }}</b> Spieler dabei</span>
+                <span class="opacity-40">•</span>
+                <span>🔁 <b>{{ rounds.length }}</b> {{ rounds.length === 1 ? 'Runde' : 'Runden' }} gespielt</span>
+                <span class="opacity-40" v-if="!finished && players.length >= 4">•</span>
+                <span v-if="!finished && players.length >= 4" class="text-emerald-300">
+                    {{ activeCount >= 8 ? 'Nächste Runde: 2 Spiele' : 'Nächste Runde: 1 Spiel' }}
+                </span>
+                <span v-if="finished" class="font-bold text-amber-300">🏁 Turnier beendet</span>
+            </div>
+            <div class="hidden md:flex items-center gap-2">
+                <button v-if="!finished" @click="drawRound" :disabled="players.length < 4"
+                    :class="players.length < 4 ? 'opacity-50 cursor-not-allowed' : ''" class="btn btn-ghost" title="Neue Runde mit frischen Paarungen lost">
+                    🎲 Runde lost
+                </button>
+                <button v-if="!finished && rounds.length > 0" @click="finished = true" class="btn btn-ghost" title="Turnier beenden und Ranking showen">
+                    🏁 Beenden
+                </button>
+                <button v-if="finished" @click="finished = false" class="btn btn-ghost">▶ Fortsetzen</button>
+                <button @click="resetTournament" class="btn btn-ghost" title="Alles zurücksetzen">🗑 Neues Turnier</button>
+            </div>
+        </div>
+        <p v-if="players.length > 0 && players.length < 4" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
+            ⚠️ Mindestens 4 Spieler werden für eine Runde gebraucht — aktuell dabei: {{ players.length }}.
+        </p>
+
+        <!-- Spieler -->
+        <div class="card">
+            <div class="card-title">Spieler — tippen zum Hinzufügen / Entfernen</div>
+            <div class="flex flex-wrap gap-2">
+                <button v-for="name in roster" :key="name" @click="togglePlayer(name)"
+                    :class="isIn(name) ? 'is-in' : ''" class="chip"
+                    :title="isIn(name) ? (canRemove(name) ? name + ' entfernen' : 'Hat bereits gespielt — kann nicht mehr entfernt werden') : name + ' hinzufügen'">
+                    <span>{{ name }}</span>
+                    <span v-if="isIn(name) && canRemove(name)" class="x">✕</span>
+                </button>
+            </div>
+            <div class="flex items-center gap-2 mt-3">
+                <input v-model="newName" @keyup.enter="addCustomPlayer" type="text" placeholder="Weiteren Namen (nicht im Kader)…"
+                    class="text-input" maxlength="30" autocomplete="off" inputmode="text">
+                <button @click="addCustomPlayer" class="btn btn-light">＋ Hinzufügen</button>
+            </div>
+        </div>
+
+        <!-- Runden -->
+        <div class="card" v-if="rounds.length > 0">
+            <div class="card-title">Runden — Ergebnis: Punktestand eintragen, 11 gewinnt</div>
+            <div v-for="round in [...rounds].reverse()" :key="round.n" class="mb-4 last:mb-0 rounded-xl p-2 -m-1"
+                :style="{ borderLeft: '4px solid ' + roundColor(round.n), background: roundColor(round.n) + '0d' }">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-sm font-bold" :style="{ color: roundColor(round.n) }">Runde {{ round.n }}</span>
+                    <button @click="deleteRound(round.n)" class="btn btn-light ml-auto" title="Diese Runde löschen">🗑 Runde</button>
+                </div>
+                <div v-if="round.resting.length" class="mb-2 flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-semibold text-gray-500">🪑 spielen nicht:</span>
+                    <span v-for="p in round.resting" :key="p"
+                        class="text-xs px-2.5 py-1 rounded-full bg-gray-100 border border-gray-300 text-gray-700 font-semibold">{{ p }}</span>
+                </div>
+                <div v-for="(match, mi) in round.matches" :key="mi"
+                    class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 items-center border rounded-xl p-2.5 mb-1.5 bg-white"
+                    :style="{ borderColor: roundColor(round.n) + '66' }"
+                    :class="match.winner ? 'winner-row' : ''">
+                    <div class="flex flex-col gap-1 text-sm">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="team-name">{{ match.teamA.join(' · ') }}</span>
+                            <span v-if="match.winner === 'A'" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">SIEG</span>
+                        </div>
+                        <div class="text-gray-300 text-xs">vs</div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="team-name">{{ match.teamB.join(' · ') }}</span>
+                            <span v-if="match.winner === 'B'" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">SIEG</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1 md:items-end">
+                        <div class="flex items-center gap-1.5 w-full md:w-auto md:justify-end">
+                            <input v-model.number="match.inA" type="number" inputmode="numeric" min="0" max="11" class="score-input" aria-label="Punkte Team 1" autocomplete="off">
+                            <span class="text-gray-400 text-sm">:</span>
+                            <input v-model.number="match.inB" type="number" inputmode="numeric" min="0" max="11" class="score-input" aria-label="Punkte Team 2" autocomplete="off">
+                            <button @click="saveScore(match)" class="btn btn-primary" title="Ergebnis speichern">✓</button>
+                            <button v-if="match.winner" @click="clearScore(match)" class="btn btn-light" title="Ergebnis zurücknehmen">↩</button>
+                        </div>
+                        <p v-if="match.error" class="text-xs text-red-600 text-right max-w-[260px]">{{ match.error }}</p>
+                        <p v-else-if="match.winner" class="text-[10px] text-emerald-700">gespeichert — Werte ändern + ✓ korrigiert</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranking -->
+        <div class="card">
+            <div class="card-title">{{ finished ? '🏆 Endstand' : 'Zwischenstand' }} — nur Siegesspalte zählt</div>
+            <table class="rank" v-if="players.length > 0">
+                <thead>
+                    <tr><th>#</th><th>Spieler</th><th class="text-right">Spiele</th><th class="text-right">Siege</th></tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(row, i) in ranking" :key="row.name">
+                        <td class="text-gray-400 font-semibold">{{ i + 1 }}</td>
+                        <td class="font-semibold text-gray-800">
+                            <span v-if="finished && i === 0 && row.wins > 0">👑 </span>{{ row.name }}
+                        </td>
+                        <td class="text-right text-gray-500 tabular-nums">{{ row.games }}</td>
+                        <td class="text-right font-bold text-emerald-800 tabular-nums">{{ row.wins }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p v-else class="text-sm text-gray-400">Noch keine Spieler erfasst.</p>
+        </div>
+
+        <!-- Mobile Aktionsleiste: wichtigste Aktionen immer per Daumen erreichbar -->
+        <div class="mobile-action-bar md:hidden">
+            <div class="flex items-center gap-2">
+                <button v-if="!finished" @click="drawRound" :disabled="players.length < 4"
+                    :class="players.length < 4 ? 'opacity-50' : 'flex-1'" class="btn btn-primary">🎲 Runde lost</button>
+                <button v-if="!finished && rounds.length > 0" @click="finished = true" class="btn btn-ghost flex-1">🏁 Beenden</button>
+                <button v-if="finished" @click="finished = false" class="btn btn-ghost flex-1">▶ Fortsetzen</button>
+                <button @click="resetTournament" class="btn btn-ghost" title="Neues Turnier" aria-label="Neues Turnier">🗑</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, reactive, computed, watch } = Vue;
+
+        // Aktiver GW-Kader (Stand Regelwerk regeln.md); Sync mit dem Regelwerk ist manuell.
+        const ROSTER = [
+            "Beumer", "Dedores", "Hansmann", "Heyn", "Hinz", "Kissner", "Knust",
+            "Kuhlhoff", "Marschollek", "Mönning", "Nolte", "Prodehl", "Quante",
+            "Redieker", "Rumpf", "Trojanski", "Van de Looh", "Weber", "Wojtanowitsch",
+        ];
+        const STORAGE_KEY = 'gw-turnier-v1';
+        const ACTIVE_PER_ROUND = 8; // immer 2 Spiele, wer nicht spielt, pausiert
+        // Regenbogen-Reihenfolge: jede Runde bekommt eine eigene Farbe für schnelle Übersicht
+        const RAINBOW = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#c026d3'];
+
+        createApp({
+            setup() {
+                const state = reactive(loadState());
+                const newName = Vue.ref('');
+
+                watch(state, () => {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                }, { deep: true });
+
+                function loadState() {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        if (raw) {
+                            const doc = JSON.parse(raw);
+                            if (Array.isArray(doc.players) && Array.isArray(doc.rounds)) {
+                                // Altes Format migrieren: Eingabefelder aus gespeicherten Werten vorbefüllen
+                                for (const r of doc.rounds) for (const m of r.matches) {
+                                    if (m.inA === undefined) m.inA = m.scoreA;
+                                    if (m.inB === undefined) m.inB = m.scoreB;
+                                    m.error = m.error || null;
+                                }
+                                return doc;
+                            }
+                        }
+                    } catch (e) { /* beschädigter Stand startet leer */ }
+                    return { players: [], rounds: [], finished: false };
+                }
+
+                // ——— Spieler ———
+                const roster = computed(() => {
+                    const extra = state.players.filter(p => !ROSTER.includes(p));
+                    return [...ROSTER, ...extra];
+                });
+                const isIn = (name) => state.players.includes(name);
+                const gamesOf = (name) => state.rounds.reduce((sum, r) =>
+                    sum + r.matches.filter(m => [...m.teamA, ...m.teamB].includes(name)).length, 0);
+                const canRemove = (name) => gamesOf(name) === 0;
+                const togglePlayer = (name) => {
+                    if (isIn(name)) {
+                        if (canRemove(name)) state.players = state.players.filter(p => p !== name);
+                    } else {
+                        state.players.push(name);
+                    }
+                };
+                const addCustomPlayer = () => {
+                    const name = newName.value.trim();
+                    if (!name) return;
+                    if (!isIn(name)) state.players.push(name);
+                    newName.value = '';
+                };
+
+                // ——— Historie für Paarungs-Vermeidung ———
+                function pairKey(a, b) { return [a, b].sort().join('⚔'); }
+                function partnerKey(a, b) { return [a, b].sort().join('+'); }
+                function history() {
+                    const partners = {}, pairs = {};
+                    for (const r of state.rounds) for (const m of r.matches) {
+                        count(partners, partnerKey(m.teamA[0], m.teamA[1]));
+                        count(partners, partnerKey(m.teamB[0], m.teamB[1]));
+                        for (const a of m.teamA) for (const b of m.teamB) count(pairs, pairKey(a, b));
+                    }
+                    return { partners, pairs };
+                }
+                function count(map, key) { map[key] = (map[key] || 0) + 1; }
+
+                // ——— Runde lost ———
+                const activeCount = computed(() => Math.min(state.players.length, ACTIVE_PER_ROUND));
+
+                function pickActive() {
+                    const lastPlayed = {};
+                    state.rounds.forEach((r, idx) => {
+                        for (const m of r.matches) for (const p of [...m.teamA, ...m.teamB]) lastPlayed[p] = idx;
+                    });
+                    const scored = state.players.map(p => {
+                        const games = gamesOf(p);
+                        const waited = lastPlayed[p] === undefined ? 99 : state.rounds.length - 1 - lastPlayed[p];
+                        return { p, score: games * 10 + Math.min(waited, 9) * -1 + Math.random() };
+                    });
+                    // Weniger Spiele zuerst, wer länger pausiert zuerst, Rest zufällig.
+                    scored.sort((a, b) => (a.score - b.score) || (Math.random() - 0.5));
+                    return scored.slice(0, activeCount.value).map(s => s.p);
+                }
+
+                function pairingScore(active, hist) {
+                    // active: 4 oder 8 Namen; bilde 2 bzw. 1 Match(s) und bestrafe Wiederholungen
+                    let worst = Infinity;
+                    let best = [...active];
+                    for (let attempt = 0; attempt < 300; attempt++) {
+                        const shuffled = [...active].sort(() => Math.random() - 0.5);
+                        let score = 0;
+                        const nMatches = shuffled.length / 4;
+                        for (let mi = 0; mi < nMatches; mi++) {
+                            const base = mi * 4;
+                            const teamA = [shuffled[base], shuffled[base + 1]];
+                            const teamB = [shuffled[base + 2], shuffled[base + 3]];
+                            score += (hist.partners[partnerKey(...teamA)] || 0) * 10000;
+                            score += (hist.partners[partnerKey(...teamB)] || 0) * 10000;
+                            for (const a of teamA) for (const b of teamB) score += (hist.pairs[pairKey(a, b)] || 0) * 5000;
+                        }
+                        if (score < worst) {
+                            worst = score;
+                            best = shuffled;
+                        }
+                        if (worst === 0) break;
+                    }
+                    return best;
+                }
+
+                function drawRound() {
+                    if (state.players.length < 4) return;
+                    const active = pickActive();
+                    const hist = history();
+                    const ordered = pairingScore(active, hist);
+                    const matches = [];
+                    for (let i = 0; i < ordered.length; i += 4) {
+                        matches.push({ teamA: [ordered[i], ordered[i + 1]], teamB: [ordered[i + 2], ordered[i + 3]], inA: null, inB: null, scoreA: null, scoreB: null, winner: null, error: null });
+                    }
+                    const resting = state.players.filter(p => !active.includes(p));
+                    state.rounds.push({ n: state.rounds.length + 1, matches, resting });
+                }
+
+                // ——— Ergebnisse ———
+                function saveScore(match) {
+                    const a = match.inA, b = match.inB;
+                    const valid = Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 && a <= 11 && b <= 11 && a !== b && (a === 11 || b === 11);
+                    if (!valid) {
+                        match.error = 'Ungültig: eine Seite muss 11 erreicht haben, die andere 0–10, keine Gleichstände.';
+                        return;
+                    }
+                    match.error = null;
+                    match.scoreA = a;
+                    match.scoreB = b;
+                    match.winner = a === 11 ? 'A' : 'B';
+                }
+                function clearScore(match) {
+                    match.inA = null;
+                    match.inB = null;
+                    match.scoreA = null;
+                    match.scoreB = null;
+                    match.winner = null;
+                    match.error = null;
+                }
+
+                // ——— Ranking: nur Siegesspalte; Gleichstand nach Spielen, dann alphabetisch ———
+                const ranking = computed(() => {
+                    const rows = state.players.map(name => {
+                        let games = 0, wins = 0;
+                        for (const r of state.rounds) for (const m of r.matches) {
+                            const inA = m.teamA.includes(name), inB = m.teamB.includes(name);
+                            if (!inA && !inB) continue;
+                            games++;
+                            if (m.winner === (inA ? 'A' : 'B')) wins++;
+                        }
+                        return { name, games, wins };
+                    });
+                    rows.sort((x, y) => (y.wins - x.wins) || (y.games - x.games) || x.name.localeCompare(y.name, 'de'));
+                    return rows;
+                });
+
+                function resetTournament() {
+                    if (!confirm('Turnier wirklich zurücksetzen? Alle Runden und Ergebnisse gehen verloren.')) return;
+                    state.players = [];
+                    state.rounds.splice(0, state.rounds.length);
+                    state.finished = false;
+                }
+
+                const roundColor = (n) => RAINBOW[(n - 1) % RAINBOW.length];
+
+                // Runde löschen (falsch gelost oder abgebrochen); spätere Runden rücken auf.
+                // In-place mutieren: Template und Test halten die Array-Referenz vom Setup.
+                function deleteRound(n) {
+                    if (!confirm(`Runde ${n} wirklich löschen?`)) return;
+                    const idx = state.rounds.findIndex(r => r.n === n);
+                    if (idx >= 0) state.rounds.splice(idx, 1);
+                    state.rounds.forEach((r, i) => r.n = i + 1);
+                }
+
+                return {
+                    players: computed({ get: () => state.players, set: v => state.players = v }),
+                    rounds: state.rounds, finished: computed({ get: () => state.finished, set: v => state.finished = v }),
+                    roster, isIn, canRemove, togglePlayer, newName, addCustomPlayer,
+                    activeCount, drawRound, saveScore, clearScore, ranking, resetTournament, roundColor, deleteRound,
+                };
+            },
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,4 +1,12 @@
-all# Tennis Spielplan — Regeln, Präferenzen und Systemarchitektur (Stand: 2026)
+---
+id: regelnwerk
+type: goal-and-requirements
+title: Tennis Spielplan — Regelwerk, Präferenzen und Systemarchitektur
+status: draft
+parent: gw-tennis-spielplan
+---
+
+# Tennis Spielplan — Regeln, Präferenzen und Systemarchitektur (Stand: 2026)
 
 Dieses Dokument fasst alle geschäftlichen Regeln, Spielerpräferenzen, Abwesenheit-Zeiten und technischen Anforderungen zusammen, die für die Generierung und den Betrieb des Tennis-Spielplans (`generate_html.py` und `index.html`) gelten.
 

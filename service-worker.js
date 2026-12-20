@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gw-tennis-v5';
+const CACHE_NAME = 'gw-tennis-v6';
 const APP_SHELL = [
     './',
     './index.html',
     './spielplan_2027.html',
+    './tournament.html',
     './anleitung.html',
     './manifest.webmanifest',
     './docs/images/spielerfilter.png',
