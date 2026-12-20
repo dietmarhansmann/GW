@@ -1,0 +1,436 @@
+{
+  "_comment": "Veröffentlichter Spielplan 2027 (Spieltage 14–30). generate_2027.py rendert diesen festen Plan; nur mit --neu wird neu ausgelost und diese Datei überschrieben. Einzel: Reihenfolge = 19:00, 20:00, 21:00 (gerade Spieltage zusätzlich 20:30 auf Platz 2); teams = Doppel um 20:30.",
+  "matchdays": [
+    {
+      "day": 14,
+      "date": "2027-01-05",
+      "singles": [
+        [
+          "Rumpf",
+          "Heyn"
+        ],
+        [
+          "Prodehl",
+          "Knust"
+        ],
+        [
+          "Kissner",
+          "Van de Looh"
+        ],
+        [
+          "Wojtanowitsch",
+          "Trojanski"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 15,
+      "date": "2027-01-12",
+      "singles": [
+        [
+          "Dedores",
+          "Kissner"
+        ],
+        [
+          "Nolte",
+          "Redieker"
+        ],
+        [
+          "Hansmann",
+          "Kuhlhoff"
+        ]
+      ],
+      "teams": [
+        [
+          "Beumer",
+          "Hinz"
+        ],
+        [
+          "Marschollek",
+          "Weber"
+        ]
+      ]
+    },
+    {
+      "day": 16,
+      "date": "2027-01-19",
+      "singles": [
+        [
+          "Nolte",
+          "Wojtanowitsch"
+        ],
+        [
+          "Prodehl",
+          "Mönning"
+        ],
+        [
+          "Rumpf",
+          "Knust"
+        ],
+        [
+          "Trojanski",
+          "Heyn"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 17,
+      "date": "2027-01-26",
+      "singles": [
+        [
+          "Kuhlhoff",
+          "Weber"
+        ],
+        [
+          "Kissner",
+          "Beumer"
+        ],
+        [
+          "Mönning",
+          "Hinz"
+        ]
+      ],
+      "teams": [
+        [
+          "Redieker",
+          "Marschollek"
+        ],
+        [
+          "Hansmann",
+          "Prodehl"
+        ]
+      ]
+    },
+    {
+      "day": 18,
+      "date": "2027-02-02",
+      "singles": [
+        [
+          "Van de Looh",
+          "Trojanski"
+        ],
+        [
+          "Dedores",
+          "Knust"
+        ],
+        [
+          "Wojtanowitsch",
+          "Heyn"
+        ],
+        [
+          "Nolte",
+          "Rumpf"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 19,
+      "date": "2027-02-09",
+      "singles": [
+        [
+          "Kissner",
+          "Mönning"
+        ],
+        [
+          "Dedores",
+          "Kuhlhoff"
+        ],
+        [
+          "Redieker",
+          "Marschollek"
+        ]
+      ],
+      "teams": [
+        [
+          "Beumer",
+          "Hansmann"
+        ],
+        [
+          "Weber",
+          "Hinz"
+        ]
+      ]
+    },
+    {
+      "day": 20,
+      "date": "2027-02-16",
+      "singles": [
+        [
+          "Redieker",
+          "Hinz"
+        ],
+        [
+          "Beumer",
+          "Heyn"
+        ],
+        [
+          "Nolte",
+          "Prodehl"
+        ],
+        [
+          "Wojtanowitsch",
+          "Rumpf"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 21,
+      "date": "2027-02-23",
+      "singles": [
+        [
+          "Mönning",
+          "Hansmann"
+        ],
+        [
+          "Kuhlhoff",
+          "Hinz"
+        ],
+        [
+          "Trojanski",
+          "Kissner"
+        ]
+      ],
+      "teams": [
+        [
+          "Knust",
+          "Weber"
+        ],
+        [
+          "Marschollek",
+          "Heyn"
+        ]
+      ]
+    },
+    {
+      "day": 22,
+      "date": "2027-03-02",
+      "singles": [
+        [
+          "Wojtanowitsch",
+          "Dedores"
+        ],
+        [
+          "Rumpf",
+          "Hansmann"
+        ],
+        [
+          "Prodehl",
+          "Weber"
+        ],
+        [
+          "Redieker",
+          "Van de Looh"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 23,
+      "date": "2027-03-09",
+      "singles": [
+        [
+          "Nolte",
+          "Dedores"
+        ],
+        [
+          "Marschollek",
+          "Mönning"
+        ],
+        [
+          "Kuhlhoff",
+          "Trojanski"
+        ]
+      ],
+      "teams": [
+        [
+          "Knust",
+          "Beumer"
+        ],
+        [
+          "Quante",
+          "Hinz"
+        ]
+      ]
+    },
+    {
+      "day": 24,
+      "date": "2027-03-16",
+      "singles": [
+        [
+          "Rumpf",
+          "Prodehl"
+        ],
+        [
+          "Weber",
+          "Hansmann"
+        ],
+        [
+          "Redieker",
+          "Heyn"
+        ],
+        [
+          "Kissner",
+          "Wojtanowitsch"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 25,
+      "date": "2027-03-23",
+      "singles": [
+        [
+          "Kuhlhoff",
+          "Knust"
+        ],
+        [
+          "Marschollek",
+          "Trojanski"
+        ],
+        [
+          "Mönning",
+          "Beumer"
+        ]
+      ],
+      "teams": [
+        [
+          "Weber",
+          "Quante"
+        ],
+        [
+          "Prodehl",
+          "Hinz"
+        ]
+      ]
+    },
+    {
+      "day": 26,
+      "date": "2027-03-30",
+      "singles": [
+        [
+          "Hansmann",
+          "Redieker"
+        ],
+        [
+          "Kissner",
+          "Van de Looh"
+        ],
+        [
+          "Wojtanowitsch",
+          "Rumpf"
+        ],
+        [
+          "Nolte",
+          "Mönning"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 27,
+      "date": "2027-04-06",
+      "singles": [
+        [
+          "Trojanski",
+          "Weber"
+        ],
+        [
+          "Dedores",
+          "Hinz"
+        ],
+        [
+          "Nolte",
+          "Kuhlhoff"
+        ]
+      ],
+      "teams": [
+        [
+          "Beumer",
+          "Heyn"
+        ],
+        [
+          "Marschollek",
+          "Prodehl"
+        ]
+      ]
+    },
+    {
+      "day": 28,
+      "date": "2027-04-13",
+      "singles": [
+        [
+          "Rumpf",
+          "Beumer"
+        ],
+        [
+          "Wojtanowitsch",
+          "Redieker"
+        ],
+        [
+          "Hansmann",
+          "Knust"
+        ],
+        [
+          "Kissner",
+          "Mönning"
+        ]
+      ],
+      "teams": null
+    },
+    {
+      "day": 29,
+      "date": "2027-04-20",
+      "singles": [
+        [
+          "Kuhlhoff",
+          "Marschollek"
+        ],
+        [
+          "Weber",
+          "Dedores"
+        ],
+        [
+          "Hinz",
+          "Trojanski"
+        ]
+      ],
+      "teams": [
+        [
+          "Heyn",
+          "Prodehl"
+        ],
+        [
+          "Quante",
+          "Hansmann"
+        ]
+      ]
+    },
+    {
+      "day": 30,
+      "date": "2027-04-27",
+      "singles": [
+        [
+          "Knust",
+          "Beumer"
+        ],
+        [
+          "Rumpf",
+          "Kissner"
+        ],
+        [
+          "Redieker",
+          "Quante"
+        ],
+        [
+          "Mönning",
+          "Van de Looh"
+        ]
+      ],
+      "teams": null
+    }
+  ]
+}
