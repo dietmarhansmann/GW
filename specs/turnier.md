@@ -39,7 +39,7 @@ Handgeschriebene Vue-3-Seite (kein Generator, kein Build) wie die übrigen Seite
   eine Fehlermeldung direkt am Spiel. Korrektur ohne Umweg (Werte ändern + ✓) oder
   ↩ nimmt das Ergebnis komplett zurück; Ranking und Historie rechnen nach.
 - **Ranking:** nur Siegesspalte; Gleichstand nach absolvierten Spielen, dann alphabetisch.
-- **Mobile UI:** Auf Smartphones liegt die Steuerleiste (Runde lost / Beenden / Neues
+- **Mobile UI:** Auf Smartphones liegt die Steuerleiste (Neue Runde / Beenden / Neues
   Turnier) als fixe Aktionsleiste unten im Daumenbereich; Touch-Targets ≥ 44px und
   16px-Eingabeschrift (verhindert iOS-Zoom beim Antippen). Desktop behält die
   Steuerleiste oben; die Logik ist geräteunabhängig.
