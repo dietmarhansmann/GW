@@ -35,11 +35,10 @@
         .btn-light:hover { background: #e5e7eb; }
         .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
         .btn-danger:hover { background: #fee2e2; }
-        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; min-height: 40px; border-radius: 999px; font-size: .85rem; font-weight: 600; border: 1px solid #d1d5db; background: #f9fafb; color: #374151; cursor: pointer; transition: all .15s; }
-        .chip:hover { border-color: #059669; }
-        .chip.is-in { background: #065f46; border-color: #065f46; color: #fff; }
-        .chip.is-in:hover { background: #047857; }
-        .chip .x { font-size: .7rem; opacity: .65; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; min-height: 40px; border-radius: 999px; font-size: .85rem; font-weight: 600; border: 2px solid var(--pc, #d1d5db); background: #fff; color: #111827; cursor: pointer; transition: all .15s; }
+        .chip:hover { filter: brightness(.97); }
+        .chip.is-in { background: var(--pc, #e2e8f0); border-color: var(--pc, #e2e8f0); font-weight: 700; }
+        .chip .x { font-size: .7rem; opacity: .6; }
         .team-name { font-weight: 650; color: #123b2d; }
         .score-input { width: 52px; text-align: center; padding: 6px 4px; border: 1px solid #d1d5db; border-radius: 8px; font-size: .95rem; font-weight: 700; color: #111827; }
         .score-input:focus { outline: 2px solid #059669; border-color: #059669; }
@@ -105,6 +104,7 @@
             <div class="flex flex-wrap gap-2">
                 <button v-for="name in roster" :key="name" @click="togglePlayer(name)"
                     :class="isIn(name) ? 'is-in' : ''" class="chip"
+                    :style="{ '--pc': playerColor(name) }"
                     :title="isIn(name) ? (canRemove(name) ? name + ' entfernen' : 'Hat bereits gespielt — kann nicht mehr entfernt werden') : name + ' hinzufügen'">
                     <span>{{ name }}</span>
                     <span v-if="isIn(name) && canRemove(name)" class="x">✕</span>
@@ -207,6 +207,15 @@
         const ACTIVE_PER_ROUND = 8; // immer 2 Spiele, wer nicht spielt, pausiert
         // Regenbogen-Reihenfolge: jede Runde bekommt eine eigene Farbe für schnelle Übersicht
         const RAINBOW = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#c026d3'];
+        // Spielерfarben — identisch zur 2027-Liste (generate_2027.py, Palette "colors")
+        const PLAYER_COLORS = {
+            "Beumer": "#bfdbfe", "Dedores": "#fecaca", "Hansmann": "#fef08a", "Heyn": "#bbf7d0",
+            "Hinz": "#fed7aa", "Kissner": "#e9d5ff", "Knust": "#e2e8f0", "Kuhlhoff": "#a5f3fc",
+            "Marschollek": "#fbcfe8", "Mönning": "#c7d2fe", "Nolte": "#d9f99d", "Prodehl": "#99f6e4",
+            "Quante": "#fde68a", "Redieker": "#fecdd3", "Rumpf": "#fed7aa", "Trojanski": "#cbd5e1",
+            "Van de Looh": "#bae6fd", "Weber": "#ddd6fe", "Wojtanowitsch": "#a7f3d0",
+        };
+        const DEFAULT_PLAYER_COLOR = "#e2e8f0";
 
         createApp({
             setup() {
@@ -375,6 +384,7 @@
                 }
 
                 const roundColor = (n) => RAINBOW[(n - 1) % RAINBOW.length];
+                const playerColor = (name) => PLAYER_COLORS[name] || DEFAULT_PLAYER_COLOR;
 
                 // Runde löschen (falsch gelost oder abgebrochen); spätere Runden rücken auf.
                 // In-place mutieren: Template und Test halten die Array-Referenz vom Setup.
@@ -389,7 +399,7 @@
                     players: computed({ get: () => state.players, set: v => state.players = v }),
                     rounds: state.rounds, finished: computed({ get: () => state.finished, set: v => state.finished = v }),
                     roster, isIn, canRemove, togglePlayer, newName, addCustomPlayer,
-                    activeCount, drawRound, saveScore, clearScore, ranking, resetTournament, roundColor, deleteRound,
+                    activeCount, drawRound, saveScore, clearScore, ranking, resetTournament, roundColor, deleteRound, playerColor,
                 };
             },
         }).mount('#app');

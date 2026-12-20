@@ -18,7 +18,9 @@ Handgeschriebene Vue-3-Seite (kein Generator, kein Build) wie die übrigen Seite
   gespeichert; „Neues Turnier" mit Bestätigung. Kein Server, kein Multi-Geräte-Sync
   (bewusste Entscheidung des Nutzers).
 - **Spielerauswahl:** Konstante Roster-Liste der aktiven GW-Spieler:innen als Tipp-Chips,
-  Freitextfeld für Namen außerhalb des Rosters. Die Roster-Pflege liegt bei dieser Seite;
+  Freitextfeld für Namen außerhalb des Rosters. Die Chip-Farben sind **identisch zur
+  2027-Liste** (Palette aus `generate_2027.py`; unbekannte Namen: Default-Grau) —
+  nicht-dabei = umrandet, dabei = gefüllt. Die Roster-Pflege liegt bei dieser Seite;
   der Sync mit [regelnwerk](../regeln.md) ist manuell.
 - **Runden:** jede Runde trägt eine eigene **Regenbogenfarbe** (Akzentbalken, Titel,
   Kartenumrandung) für schnelle Übersicht; die 8-Farben-Reihenfolge wiederholt sich
