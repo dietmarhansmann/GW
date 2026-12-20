@@ -1131,20 +1131,22 @@ def render_from_2026_template(schedule, games, doubles):
     heading = (
         '<div class="heading-title">\n'
         '                <h1><img src="icons/icon-192.png" alt="" class="h-11 w-11 rounded-xl shadow-sm">'
-        '<span class="heading-copy">GW Tennis<a href="tournament.html" class="heading-tournament-btn md:hidden" title="Turnier öffnen">🏆 Turnier</a><a href="anleitung.html" class="heading-guide-link md:hidden" title="Kurzanleitung öffnen">📖 Anleitung</a></span>'
+        '<span class="heading-copy">GW Tennis<a href="anleitung.html" class="heading-guide-link md:hidden" title="Kurzanleitung öffnen">📖 Anleitung</a></span>'
     )
     if page.count(heading) != 1:
         raise RuntimeError("Could not locate plan heading in index.html")
     old_switcher = (
-        '<nav class="year-switcher no-print" aria-label="Spielplanjahr">\n'
+        '<nav class="year-switcher no-print" aria-label="Navigation">\n'
         '                    <span aria-current="page">2026</span>\n'
         '                    <a href="spielplan_2027.html">2027</a>\n'
+        '                    <a href="tournament.html">Turnier</a>\n'
         '                </nav>'
     )
     new_switcher = (
-        '<nav class="year-switcher no-print" aria-label="Spielplanjahr">\n'
+        '<nav class="year-switcher no-print" aria-label="Navigation">\n'
         '                    <a href="index.html">2026</a>\n'
         '                    <span aria-current="page">2027</span>\n'
+        '                    <a href="tournament.html">Turnier</a>\n'
         '                </nav>\n'
         '                <span class="season-badge">2. Saisonhälfte · Jan–Apr 2027</span>'
     )

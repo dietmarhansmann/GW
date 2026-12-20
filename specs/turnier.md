@@ -43,6 +43,9 @@ Handgeschriebene Vue-3-Seite (kein Generator, kein Build) wie die übrigen Seite
   Turnier) als fixe Aktionsleiste unten im Daumenbereich; Touch-Targets ≥ 44px und
   16px-Eingabeschrift (verhindert iOS-Zoom beim Antippen). Desktop behält die
   Steuerleiste oben; die Logik ist geräteunabhängig.
-- Navigationslink im Template von [generator-2026](generate-html.md); die Aufnahme in den
+- Navigation: Der Turnier-Einstieg ist eine Pill im Jahres-Umschalter der Spielplan-Seiten
+  (optisch identisch zu 2026/2027, desktop- und mobil sichtbar), gesetzt im Template von
+  [generator-2026](generate-html.md) und per Anker-Vertrag in
+  [generator-2027](generate-2027.md) gespiegelt; die Aufnahme in den
   Service-Worker-Cache liegt in der Responsibility von
   [spielplan-frontend](spielplan-frontend.md).
