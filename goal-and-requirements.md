@@ -33,9 +33,10 @@ Die verbindlichen Spielregeln und Spielerpräferenzen liegen im Regelwerk
 - **Seiten-Funktionen:** Spielerfilter, Statistik inkl. Kostenformel, ICS-Export (pro
   Spieler und gesamt), Abwesenheits-Markierung, Spieler-Überblick, Monatstrenner.
   Ausgeführt in [spielplan-frontend](specs/spielplan-frontend.md).
-- **Turnier-Modus:** Live-Doppel-Turnier im American-Format an einem Turniertag:
-  tagesaktelle Spielerbuchung per Kader-Chips (jederzeit erweiterbar), rotierende
-  Paarungen ohne Wiederholung wo vermeidbar, erste:r bis 11 Punkte gewinnt,
+- **Turnier-Modus:** Live-Turnier im American-Format an einem Turniertag:
+  tagesaktelle Spielerbuchung per Kader-Chips (jederzeit erweiterbar), Einzel- oder
+  Doppel-Modus und Anzahl paralleler Plätze einstellbar, rotierende
+  Paarungen ohne Wiederholung wo vermeidbar, Sieger per Klick am Team-Namen,
   Live-Ranking nach Siegen. Siehe [turnier-modus](specs/turnier.md).
 
 # Grundsätze

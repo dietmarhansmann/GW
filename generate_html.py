@@ -1190,7 +1190,7 @@ html_template = """<!DOCTYPE html>
                 <nav class="year-switcher no-print" aria-label="Navigation">
                     <span aria-current="page">2026</span>
                     <a href="spielplan_2027.html">2027</a>
-                    <a href="tournament.html">Turnier</a>
+                    <a href="tournament.html">🏆 Turnier</a>
                 </nav>
             </div>
         </header>

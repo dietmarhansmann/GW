@@ -7,7 +7,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
-    <title>GW Turnier — American Doubles</title>
+    <title>GW Turnier — American-Format</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <style>
@@ -40,15 +40,16 @@
         .chip.is-in { background: var(--pc, #e2e8f0); border-color: var(--pc, #e2e8f0); font-weight: 700; }
         .chip .x { font-size: .7rem; opacity: .6; }
         .team-name { font-weight: 650; color: #123b2d; }
-        .score-input { width: 52px; text-align: center; padding: 6px 4px; border: 1px solid #d1d5db; border-radius: 8px; font-size: .95rem; font-weight: 700; color: #111827; }
-        .score-input:focus { outline: 2px solid #059669; border-color: #059669; }
-        /* Mobile: 44px-Touch-Targets und 16px-Schrift (verhindert iOS-Zoom beim Fokus) */
+        .team-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid transparent; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; transition: all .15s; }
+        .team-line:hover { background: #f0fdf4; border-color: #a7f3d0; }
+        .team-line.is-winner { background: #d1fae5; border-color: #059669; }
+        .team-line.is-winner .team-name { color: #065f46; }
+        .win-chip { font-size: .65rem; font-weight: 700; color: #047857; background: #a7f3d0; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+        .winner-row { background: #ecfdf5; border-radius: 10px; }
         @media (max-width: 767px) {
-            .score-input { flex: 1 1 0; min-width: 0; min-height: 44px; font-size: 16px; }
             .btn { min-height: 44px; }
             .card { padding: 12px; }
         }
-        .winner-row { background: #ecfdf5; border-radius: 10px; }
         .text-input { flex: 1; min-width: 0; padding: 10px 12px; min-height: 44px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-weight: 500; color: #111827; background: #fff; }
         .text-input:focus { outline: 2px solid #059669; border-color: #059669; }
         .mobile-action-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: #073d2e; border-top: 1px solid rgba(167, 243, 208, .25); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(6, 78, 59, .25); }
@@ -62,7 +63,7 @@
         <div class="page-heading flex-wrap">
             <div class="heading-copy">
                 <h1><span class="page-heading-mark">🏆</span> GW Turnier</h1>
-                <p>American Doubles · rotierende Partner · erste:r bis 11 Punkte gewinnt</p>
+                <p>American-Format · rotierende Partner · Sieger per Klick am Namen</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a href="index.html" class="btn btn-light">↩ Spielplan 2026</a>
@@ -76,27 +77,42 @@
                 <span>👥 <b>{{ players.length }}</b> Spieler dabei</span>
                 <span class="opacity-40">•</span>
                 <span>🔁 <b>{{ rounds.length }}</b> {{ rounds.length === 1 ? 'Runde' : 'Runden' }} gespielt</span>
-                <span class="opacity-40" v-if="!finished && players.length >= 4">•</span>
-                <span v-if="!finished && players.length >= 4" class="text-emerald-300">
-                    {{ activeCount >= 8 ? 'Nächste Runde: 2 Spiele' : 'Nächste Runde: 1 Spiel' }}
+                <span class="opacity-40" v-if="players.length >= perMatch">•</span>
+                <span v-if="players.length >= perMatch" class="text-emerald-300">
+                    Nächste Runde: {{ nextMatches }} {{ nextMatches === 1 ? 'Spiel' : 'Spiele' }}
                 </span>
-                <span v-if="finished" class="font-bold text-amber-300">🏁 Turnier beendet</span>
             </div>
             <div class="hidden md:flex items-center gap-2">
-                <button v-if="!finished" @click="drawRound" :disabled="players.length < 4"
-                    :class="players.length < 4 ? 'opacity-50 cursor-not-allowed' : ''" class="btn btn-ghost" title="Neue Runde mit frischen Paarungen lost">
+                <button @click="drawRound" :disabled="players.length < perMatch"
+                    :class="players.length < perMatch ? 'opacity-50 cursor-not-allowed' : ''" class="btn btn-ghost" title="Neue Runde mit frischen Paarungen lost">
                     🎲 Neue Runde
                 </button>
-                <button v-if="!finished && rounds.length > 0" @click="finished = true" class="btn btn-ghost" title="Turnier beenden und Ranking showen">
-                    🏁 Beenden
-                </button>
-                <button v-if="finished" @click="finished = false" class="btn btn-ghost">▶ Fortsetzen</button>
                 <button @click="resetTournament" class="btn btn-ghost" title="Alles zurücksetzen">🗑 Neues Turnier</button>
             </div>
         </div>
-        <p v-if="players.length > 0 && players.length < 4" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-            ⚠️ Mindestens 4 Spieler werden für eine Runde gebraucht — aktuell dabei: {{ players.length }}.
+        <p v-if="players.length > 0 && players.length < perMatch" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
+            ⚠️ Mindestens {{ perMatch }} Spieler werden für ein Spiel gebraucht — aktuell dabei: {{ players.length }}.
         </p>
+
+        <!-- Turnier-Modus & Plätze -->
+        <div class="card" style="padding: 10px 14px;">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="card-title" style="margin: 0;">Modus</span>
+                    <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden">
+                        <button @click="setMode('einzel')" :class="mode === 'einzel' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600'" class="px-3 py-1.5 text-xs font-bold cursor-pointer" title="Einzel: 2 Spieler pro Spiel">Einzel</button>
+                        <button @click="setMode('doppel')" :class="mode === 'doppel' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600'" class="px-3 py-1.5 text-xs font-bold border-l border-gray-300 cursor-pointer" title="Doppel: 4 Spieler pro Spiel">Doppel</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="card-title" style="margin: 0;">Plätze</span>
+                    <button @click="changeCourts(-1)" :disabled="courts <= 1" :class="courts <= 1 ? 'opacity-40' : ''" class="btn btn-light" style="min-width: 34px; padding: 2px 8px;" title="Weniger Plätze">−</button>
+                    <b class="text-sm tabular-nums" style="min-width: 1.2ch; text-align: center;">{{ courts }}</b>
+                    <button @click="changeCourts(1)" :disabled="courts >= 4" :class="courts >= 4 ? 'opacity-40' : ''" class="btn btn-light" style="min-width: 34px; padding: 2px 8px;" title="Mehr Plätze">+</button>
+                </div>
+                <span class="text-xs text-gray-500">{{ courts }} {{ courts === 1 ? 'Platz' : 'Plätze' }} · {{ perMatch }} Spieler pro Spiel</span>
+            </div>
+        </div>
 
         <!-- Spieler -->
         <div class="card">
@@ -119,7 +135,7 @@
 
         <!-- Runden -->
         <div class="card" v-if="rounds.length > 0">
-            <div class="card-title">Runden — Ergebnis: Punktestand eintragen, 11 gewinnt</div>
+            <div class="card-title">Runden — Ergebnis: Namen des Siegers antippen</div>
             <div v-for="round in [...rounds].reverse()" :key="round.n" class="mb-4 last:mb-0 rounded-xl p-2 -m-1"
                 :style="{ borderLeft: '4px solid ' + roundColor(round.n), background: roundColor(round.n) + '0d' }">
                 <div class="flex items-center gap-2 mb-2">
@@ -132,30 +148,20 @@
                         class="text-xs px-2.5 py-1 rounded-full bg-gray-100 border border-gray-300 text-gray-700 font-semibold">{{ p }}</span>
                 </div>
                 <div v-for="(match, mi) in round.matches" :key="mi"
-                    class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 items-center border rounded-xl p-2.5 mb-1.5 bg-white"
+                    class="border rounded-xl p-2.5 mb-1.5 bg-white"
                     :style="{ borderColor: roundColor(round.n) + '66' }"
                     :class="match.winner ? 'winner-row' : ''">
                     <div class="flex flex-col gap-1 text-sm">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="team-name">{{ match.teamA.join(' · ') }}</span>
-                            <span v-if="match.winner === 'A'" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">SIEG</span>
-                        </div>
-                        <div class="text-gray-300 text-xs">vs</div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="team-name">{{ match.teamB.join(' · ') }}</span>
-                            <span v-if="match.winner === 'B'" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">SIEG</span>
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-1 md:items-end">
-                        <div class="flex items-center gap-1.5 w-full md:w-auto md:justify-end">
-                            <input v-model.number="match.inA" type="number" inputmode="numeric" min="0" max="11" class="score-input" aria-label="Punkte Team 1" autocomplete="off">
-                            <span class="text-gray-400 text-sm">:</span>
-                            <input v-model.number="match.inB" type="number" inputmode="numeric" min="0" max="11" class="score-input" aria-label="Punkte Team 2" autocomplete="off">
-                            <button @click="saveScore(match)" class="btn btn-primary" title="Ergebnis speichern">✓</button>
-                            <button v-if="match.winner" @click="clearScore(match)" class="btn btn-light" title="Ergebnis zurücknehmen">↩</button>
-                        </div>
-                        <p v-if="match.error" class="text-xs text-red-600 text-right max-w-[260px]">{{ match.error }}</p>
-                        <p v-else-if="match.winner" class="text-[10px] text-emerald-700">gespeichert — Werte ändern + ✓ korrigiert</p>
+                        <button class="team-line team-clickable" :class="{ 'is-winner': match.winner === 'A' }" @click="setWinner(match, 'A')" :title="match.winner === 'A' ? 'Erneut klicken nimmt zurück' : 'Team A als Sieger markieren'">
+                            <span class="team-name">{{ isValidTeam(match.teamA) ? match.teamA.join(' · ') : '— Spielername fehlt —' }}</span>
+                            <span v-if="match.winner === 'A'" class="win-chip">✓ GEWONNEN</span>
+                        </button>
+                        <div class="text-gray-300 text-xs pl-1">vs</div>
+                        <button class="team-line team-clickable" :class="{ 'is-winner': match.winner === 'B' }" @click="setWinner(match, 'B')" :title="match.winner === 'B' ? 'Erneut klicken nimmt zurück' : 'Team B als Sieger markieren'">
+                            <span class="team-name">{{ isValidTeam(match.teamB) ? match.teamB.join(' · ') : '— Spielername fehlt —' }}</span>
+                            <span v-if="match.winner === 'B'" class="win-chip">✓ GEWONNEN</span>
+                        </button>
+                        <button v-if="match.winner" @click="clearWinner(match)" class="text-xs text-gray-500 hover:text-gray-700 underline mt-1 self-start">↩ zurücknehmen</button>
                     </div>
                 </div>
             </div>
@@ -163,16 +169,16 @@
 
         <!-- Ranking -->
         <div class="card">
-            <div class="card-title">{{ finished ? '🏆 Endstand' : 'Zwischenstand' }} — nur Siegesspalte zählt</div>
+            <div class="card-title">Zwischenstand — nur Siegesspalte zählt</div>
             <table class="rank" v-if="players.length > 0">
                 <thead>
                     <tr><th>#</th><th>Spieler</th><th class="text-right">Spiele</th><th class="text-right">Siege</th></tr>
                 </thead>
                 <tbody>
                     <tr v-for="(row, i) in ranking" :key="row.name">
-                        <td class="text-gray-400 font-semibold">{{ i + 1 }}</td>
+                        <td class="text-gray-400 font-semibold">{{ row.rank }}</td>
                         <td class="font-semibold text-gray-800">
-                            <span v-if="finished && i === 0 && row.wins > 0">👑 </span>{{ row.name }}
+                            <span v-if="row.wins > 0 && row.wins === ranking[0].wins">👑 </span>{{ row.name }}
                         </td>
                         <td class="text-right text-gray-500 tabular-nums">{{ row.games }}</td>
                         <td class="text-right font-bold text-emerald-800 tabular-nums">{{ row.wins }}</td>
@@ -185,10 +191,8 @@
         <!-- Mobile Aktionsleiste: wichtigste Aktionen immer per Daumen erreichbar -->
         <div class="mobile-action-bar md:hidden">
             <div class="flex items-center gap-2">
-                <button v-if="!finished" @click="drawRound" :disabled="players.length < 4"
-                    :class="players.length < 4 ? 'opacity-50' : 'flex-1'" class="btn btn-primary">🎲 Neue Runde</button>
-                <button v-if="!finished && rounds.length > 0" @click="finished = true" class="btn btn-ghost flex-1">🏁 Beenden</button>
-                <button v-if="finished" @click="finished = false" class="btn btn-ghost flex-1">▶ Fortsetzen</button>
+                <button @click="drawRound" :disabled="players.length < perMatch"
+                    :class="players.length < perMatch ? 'opacity-50' : 'flex-1'" class="btn btn-primary">🎲 Neue Runde</button>
                 <button @click="resetTournament" class="btn btn-ghost" title="Neues Turnier" aria-label="Neues Turnier">🗑</button>
             </div>
         </div>
@@ -204,7 +208,6 @@
             "Redieker", "Rumpf", "Trojanski", "Van de Looh", "Weber", "Wojtanowitsch",
         ];
         const STORAGE_KEY = 'gw-turnier-v1';
-        const ACTIVE_PER_ROUND = 8; // immer 2 Spiele, wer nicht spielt, pausiert
         // Regenbogen-Reihenfolge: jede Runde bekommt eine eigene Farbe für schnelle Übersicht
         const RAINBOW = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#c026d3'];
         // Spielерfarben — identisch zur 2027-Liste (generate_2027.py, Palette "colors")
@@ -216,6 +219,10 @@
             "Van de Looh": "#bae6fd", "Weber": "#ddd6fe", "Wojtanowitsch": "#a7f3d0",
         };
         const DEFAULT_PLAYER_COLOR = "#e2e8f0";
+
+        const isValidName = (name) => typeof name === 'string' && name.trim().length > 0;
+        // Team kann Einzel (1 Person) oder Doppel (2 Personen) sein
+        const isValidTeam = (team) => Array.isArray(team) && team.length >= 1 && team.length <= 2 && team.every(isValidName);
 
         createApp({
             setup() {
@@ -232,18 +239,44 @@
                         if (raw) {
                             const doc = JSON.parse(raw);
                             if (Array.isArray(doc.players) && Array.isArray(doc.rounds)) {
-                                // Altes Format migrieren: Eingabefelder aus gespeicherten Werten vorbefüllen
-                                for (const r of doc.rounds) for (const m of r.matches) {
-                                    if (m.inA === undefined) m.inA = m.scoreA;
-                                    if (m.inB === undefined) m.inB = m.scoreB;
-                                    m.error = m.error || null;
+                                // Nur valute Spielernamen behalten
+                                doc.players = doc.players.filter(isValidName).map(n => n.trim());
+                                // Altes Format migrieren und leere/ungültige Matches entfernen
+                                for (const r of doc.rounds) {
+                                    r.matches = (r.matches || []).filter(m => {
+                                        if (!m || !isValidTeam(m.teamA) || !isValidTeam(m.teamB)) return false;
+                                        if (m.winner === undefined || m.winner === null) {
+                                            if (m.scoreA === 11) m.winner = 'A';
+                                            else if (m.scoreB === 11) m.winner = 'B';
+                                        }
+                                        delete m.inA; delete m.inB; delete m.scoreA; delete m.scoreB; delete m.error;
+                                        return true;
+                                    });
                                 }
+                                // Turnier-Modus migrieren (Fehlende Felder → Defaults)
+                                if (doc.mode !== 'einzel' && doc.mode !== 'doppel') doc.mode = 'doppel';
+                                if (![1, 2, 3, 4].includes(doc.courts)) doc.courts = 2;
                                 return doc;
                             }
                         }
                     } catch (e) { /* beschädigter Stand startet leer */ }
-                    return { players: [], rounds: [], finished: false };
+                    return { players: [], rounds: [], mode: 'doppel', courts: 2 };
                 }
+
+                // ——— Turnier-Modus ———
+                // Global pro Turnier: Einzel = 2 Spieler/Spiel, Doppel = 4; Plätze = parallele Spiele (1–4).
+                // Aktive immer in vollen Spielen: wer nicht in ein volles Spiel passt, pausiert.
+                const perMatch = computed(() => state.mode === 'einzel' ? 2 : 4);
+                const activeCount = computed(() => {
+                    const full = Math.floor(state.players.length / perMatch.value);
+                    return Math.min(full, state.courts) * perMatch.value;
+                });
+                const nextMatches = computed(() => activeCount.value / perMatch.value);
+                const setMode = (m) => { state.mode = m === 'einzel' ? 'einzel' : 'doppel'; };
+                const changeCourts = (d) => {
+                    const next = state.courts + d;
+                    if (next >= 1 && next <= 4) state.courts = next;
+                };
 
                 // ——— Spieler ———
                 const roster = computed(() => {
@@ -274,8 +307,9 @@
                 function history() {
                     const partners = {}, pairs = {};
                     for (const r of state.rounds) for (const m of r.matches) {
-                        count(partners, partnerKey(m.teamA[0], m.teamA[1]));
-                        count(partners, partnerKey(m.teamB[0], m.teamB[1]));
+                        // Partner-Historie nur bei Doppel sinnvoll (Einzel: teamA/teamB je 1 Person)
+                        if (m.teamA.length === 2) count(partners, partnerKey(m.teamA[0], m.teamA[1]));
+                        if (m.teamB.length === 2) count(partners, partnerKey(m.teamB[0], m.teamB[1]));
                         for (const a of m.teamA) for (const b of m.teamB) count(pairs, pairKey(a, b));
                     }
                     return { partners, pairs };
@@ -283,8 +317,6 @@
                 function count(map, key) { map[key] = (map[key] || 0) + 1; }
 
                 // ——— Neue Runde ———
-                const activeCount = computed(() => Math.min(state.players.length, ACTIVE_PER_ROUND));
-
                 function pickActive() {
                     const lastPlayed = {};
                     state.rounds.forEach((r, idx) => {
@@ -300,20 +332,23 @@
                     return scored.slice(0, activeCount.value).map(s => s.p);
                 }
 
-                function pairingScore(active, hist) {
-                    // active: 4 oder 8 Namen; bilde 2 bzw. 1 Match(s) und bestrafe Wiederholungen
+                function pairingScore(active, hist, teamSize) {
+                    // active: courts * teamSize * 2 Namen; bilde so viele Matches wie möglich und bestrafe Wiederholungen
                     let worst = Infinity;
                     let best = [...active];
+                    const perMatch = teamSize * 2;
                     for (let attempt = 0; attempt < 300; attempt++) {
                         const shuffled = [...active].sort(() => Math.random() - 0.5);
                         let score = 0;
-                        const nMatches = shuffled.length / 4;
+                        const nMatches = shuffled.length / perMatch;
                         for (let mi = 0; mi < nMatches; mi++) {
-                            const base = mi * 4;
-                            const teamA = [shuffled[base], shuffled[base + 1]];
-                            const teamB = [shuffled[base + 2], shuffled[base + 3]];
-                            score += (hist.partners[partnerKey(...teamA)] || 0) * 10000;
-                            score += (hist.partners[partnerKey(...teamB)] || 0) * 10000;
+                            const base = mi * perMatch;
+                            const teamA = shuffled.slice(base, base + teamSize);
+                            const teamB = shuffled.slice(base + teamSize, base + perMatch);
+                            if (teamSize === 2) {
+                                score += (hist.partners[partnerKey(...teamA)] || 0) * 10000;
+                                score += (hist.partners[partnerKey(...teamB)] || 0) * 10000;
+                            }
                             for (const a of teamA) for (const b of teamB) score += (hist.pairs[pairKey(a, b)] || 0) * 5000;
                         }
                         if (score < worst) {
@@ -326,41 +361,38 @@
                 }
 
                 function drawRound() {
-                    if (state.players.length < 4) return;
+                    const teamSize = state.mode === 'einzel' ? 1 : 2;
+                    if (state.players.length < perMatch.value) return;
                     const active = pickActive();
                     const hist = history();
-                    const ordered = pairingScore(active, hist);
+                    const ordered = pairingScore(active, hist, teamSize);
                     const matches = [];
-                    for (let i = 0; i < ordered.length; i += 4) {
-                        matches.push({ teamA: [ordered[i], ordered[i + 1]], teamB: [ordered[i + 2], ordered[i + 3]], inA: null, inB: null, scoreA: null, scoreB: null, winner: null, error: null });
+                    const step = teamSize * 2;
+                    for (let i = 0; i < ordered.length; i += step) {
+                        matches.push({
+                            teamA: ordered.slice(i, i + teamSize),
+                            teamB: ordered.slice(i + teamSize, i + step),
+                            winner: null,
+                        });
                     }
                     const resting = state.players.filter(p => !active.includes(p));
                     state.rounds.push({ n: state.rounds.length + 1, matches, resting });
                 }
 
                 // ——— Ergebnisse ———
-                function saveScore(match) {
-                    const a = match.inA, b = match.inB;
-                    const valid = Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 && a <= 11 && b <= 11 && a !== b && (a === 11 || b === 11);
-                    if (!valid) {
-                        match.error = 'Ungültig: eine Seite muss 11 erreicht haben, die andere 0–10, keine Gleichstände.';
-                        return;
+                function setWinner(match, side) {
+                    if (match.winner === side) {
+                        match.winner = null;
+                    } else {
+                        match.winner = side;
                     }
-                    match.error = null;
-                    match.scoreA = a;
-                    match.scoreB = b;
-                    match.winner = a === 11 ? 'A' : 'B';
                 }
-                function clearScore(match) {
-                    match.inA = null;
-                    match.inB = null;
-                    match.scoreA = null;
-                    match.scoreB = null;
+                function clearWinner(match) {
                     match.winner = null;
-                    match.error = null;
                 }
 
                 // ——— Ranking: nur Siegesspalte; Gleichstand nach Spielen, dann alphabetisch ———
+                // Gleiche Siegerzahl → gleicher Rang (1, 1, 3) und alle Spitzen bekommen 👑
                 const ranking = computed(() => {
                     const rows = state.players.map(name => {
                         let games = 0, wins = 0;
@@ -373,6 +405,9 @@
                         return { name, games, wins };
                     });
                     rows.sort((x, y) => (y.wins - x.wins) || (y.games - x.games) || x.name.localeCompare(y.name, 'de'));
+                    rows.forEach((row, i) => {
+                        row.rank = 1 + rows.filter(other => other.wins > row.wins).length;
+                    });
                     return rows;
                 });
 
@@ -380,7 +415,6 @@
                     if (!confirm('Turnier wirklich zurücksetzen? Alle Runden und Ergebnisse gehen verloren.')) return;
                     state.players = [];
                     state.rounds.splice(0, state.rounds.length);
-                    state.finished = false;
                 }
 
                 const roundColor = (n) => RAINBOW[(n - 1) % RAINBOW.length];
@@ -397,9 +431,13 @@
 
                 return {
                     players: computed({ get: () => state.players, set: v => state.players = v }),
-                    rounds: state.rounds, finished: computed({ get: () => state.finished, set: v => state.finished = v }),
+                    rounds: state.rounds,
+                    mode: computed({ get: () => state.mode, set: v => state.mode = v }),
+                    courts: computed({ get: () => state.courts, set: v => state.courts = v }),
+                    perMatch, activeCount, nextMatches, setMode, changeCourts,
                     roster, isIn, canRemove, togglePlayer, newName, addCustomPlayer,
-                    activeCount, drawRound, saveScore, clearScore, ranking, resetTournament, roundColor, deleteRound, playerColor,
+                    drawRound, setWinner, clearWinner, ranking, resetTournament, roundColor, deleteRound, playerColor,
+                    isValidName, isValidTeam,
                 };
             },
         }).mount('#app');

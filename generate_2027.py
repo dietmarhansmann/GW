@@ -1139,14 +1139,14 @@ def render_from_2026_template(schedule, games, doubles):
         '<nav class="year-switcher no-print" aria-label="Navigation">\n'
         '                    <span aria-current="page">2026</span>\n'
         '                    <a href="spielplan_2027.html">2027</a>\n'
-        '                    <a href="tournament.html">Turnier</a>\n'
+        '                    <a href="tournament.html">🏆 Turnier</a>\n'
         '                </nav>'
     )
     new_switcher = (
         '<nav class="year-switcher no-print" aria-label="Navigation">\n'
         '                    <a href="index.html">2026</a>\n'
         '                    <span aria-current="page">2027</span>\n'
-        '                    <a href="tournament.html">Turnier</a>\n'
+        '                    <a href="tournament.html">🏆 Turnier</a>\n'
         '                </nav>\n'
         '                <span class="season-badge">2. Saisonhälfte · Jan–Apr 2027</span>'
     )
